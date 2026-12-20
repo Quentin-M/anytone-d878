@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="260" viewBox="0 0 1200 260" role="img" aria-label="anytone-d878: firmware fixes, a CPS and a CLI for the AnyTone AT-D878UVII">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#181825"/>
+      <stop offset="50%" stop-color="#1e1e2e"/>
+      <stop offset="100%" stop-color="#181825"/>
+    </linearGradient>
+    <radialGradient id="glowL" cx="20%" cy="50%" r="30%">
+      <stop offset="0%" stop-color="#fab387" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#1e1e2e" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowR" cx="85%" cy="50%" r="32%">
+      <stop offset="0%" stop-color="#89b4fa" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#1e1e2e" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fab387"/>
+      <stop offset="50%" stop-color="#f9e2af"/>
+      <stop offset="100%" stop-color="#89b4fa"/>
+    </linearGradient>
+    <linearGradient id="title" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#cdd6f4"/>
+      <stop offset="100%" stop-color="#b4befe"/>
+    </linearGradient>
+    <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="1" fill="#45475a" opacity="0.35"/>
+    </pattern>
+    <clipPath id="card"><rect x="2" y="2" width="1196" height="256" rx="20"/></clipPath>
+  </defs>
+
+  <g clip-path="url(#card)">
+    <rect x="2" y="2" width="1196" height="256" rx="20" fill="url(#bg)"/>
+    <rect x="2" y="2" width="1196" height="256" fill="url(#dots)"/>
+    <rect x="2" y="2" width="1196" height="256" fill="url(#glowL)"/>
+    <rect x="2" y="2" width="1196" height="256" fill="url(#glowR)"/>
+  </g>
+  <rect x="2" y="2" width="1196" height="256" rx="20" fill="none" stroke="#313244" stroke-width="2"/>
+
+  <!-- radio mark -->
+  <g transform="translate(170, 40)">
+    <rect x="58" y="0" width="12" height="70" rx="6" fill="url(#accent)"/>
+    <rect x="30" y="62" width="100" height="120" rx="16" fill="#11111b" stroke="url(#accent)" stroke-width="3"/>
+    <rect x="44" y="78" width="72" height="34" rx="6" fill="#1e1e2e" stroke="#45475a" stroke-width="1.5"/>
+    <path d="M 52 100 L 60 100 L 64 88 L 70 106 L 76 92 L 80 100 L 108 100" fill="none" stroke="#a6e3a1" stroke-width="2" stroke-linejoin="round"/>
+    <g fill="#45475a">
+      <circle cx="56" cy="130" r="5"/><circle cx="80" cy="130" r="5"/><circle cx="104" cy="130" r="5"/>
+      <circle cx="56" cy="150" r="5"/><circle cx="80" cy="150" r="5"/><circle cx="104" cy="150" r="5"/>
+      <circle cx="56" cy="170" r="4"/><circle cx="80" cy="170" r="4"/><circle cx="104" cy="170" r="4"/>
+    </g>
+    <path d="M 150 80 A 40 40 0 0 1 150 150" fill="none" stroke="#fab387" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
+    <path d="M 166 64 A 60 60 0 0 1 166 166" fill="none" stroke="#f9e2af" stroke-width="3" stroke-linecap="round" opacity="0.55"/>
+    <path d="M 182 48 A 80 80 0 0 1 182 182" fill="none" stroke="#89b4fa" stroke-width="3" stroke-linecap="round" opacity="0.35"/>
+  </g>
+
+  <text x="460" y="118" font-family="ui-sans-serif, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="58" font-weight="800" fill="url(#title)">anytone-d878</text>
+  <text x="462" y="160" font-family="ui-sans-serif, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="21" fill="#a6adc8">Firmware fixes, a CPS and a CLI for the AT-D878UVII</text>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="600">
+    <rect x="462" y="184" width="64" height="28" rx="14" fill="#1e1e2e" stroke="#fab387"/>
+    <text x="494" y="203" text-anchor="middle" fill="#fab387">fw/</text>
+    <rect x="538" y="184" width="64" height="28" rx="14" fill="#1e1e2e" stroke="#89b4fa"/>
+    <text x="570" y="203" text-anchor="middle" fill="#89b4fa">cps/</text>
+    <rect x="614" y="184" width="104" height="28" rx="14" fill="#1e1e2e" stroke="#a6e3a1"/>
+    <text x="666" y="203" text-anchor="middle" fill="#a6e3a1">codeplug/</text>
+    <text x="736" y="203" fill="#6c7086">firmware 4.00 · macOS · Linux · Windows</text>
+  </g>
+</svg>
