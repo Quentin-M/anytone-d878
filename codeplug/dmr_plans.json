@@ -1,0 +1,1251 @@
+[
+ {
+  "callsign": "K2HR",
+  "rx_mhz": 446.4375,
+  "tx_mhz": 441.4375,
+  "network": "NY-DMR",
+  "cc": 7,
+  "talkgroups": [
+   {
+    "tg": 444,
+    "name": "NY Metro System Wide (full time)",
+    "slot": 1
+   }
+  ],
+  "scope": "repeater",
+  "source_urls": [
+   "http://nydmr.net/2017%20Repeater%20page.html",
+   "https://radioid.net/database/view?id=113631"
+  ],
+  "confidence": "verified",
+  "note": "Page lists Bronx K2HR 446.4375 / 441.4375 CC7 TS1 TG 444 FT, TS2 members-only. radioid says offset +5.000, which would give tx 451.4375 and is the out-of-band value the generator rejected; the page's 441.4375 is -5 MHz. Plan from the club's NY Metro DMR repeater page, whose file name says 2017; the page lists TS2 as members-only private (no talkgroup)."
+ },
+ {
+  "callsign": "NY4Z",
+  "rx_mhz": 442.05,
+  "tx_mhz": 447.05,
+  "network": "NY-DMR",
+  "cc": 7,
+  "talkgroups": [
+   {
+    "tg": 444,
+    "name": "NY Metro System Wide (full time)",
+    "slot": 1
+   },
+   {
+    "tg": 9998,
+    "name": "Parrot audio test (PTT)",
+    "slot": 1
+   }
+  ],
+  "scope": "repeater",
+  "source_urls": [
+   "http://nydmr.net/2017%20Repeater%20page.html",
+   "https://radioid.net/database/view?id=113621"
+  ],
+  "confidence": "verified",
+  "note": "Midtown Manhattan, CC7 on the page and on radioid. Plan from the club's NY Metro DMR repeater page, whose file name says 2017; the page lists TS2 as members-only private (no talkgroup)."
+ },
+ {
+  "callsign": "NY4Z",
+  "rx_mhz": 446.26875,
+  "tx_mhz": 441.26875,
+  "network": "NY-DMR",
+  "cc": 7,
+  "talkgroups": [
+   {
+    "tg": 444,
+    "name": "NY Metro System Wide (full time)",
+    "slot": 1
+   },
+   {
+    "tg": 9998,
+    "name": "Parrot audio test (PTT)",
+    "slot": 1
+   }
+  ],
+  "scope": "repeater",
+  "source_urls": [
+   "http://nydmr.net/2017%20Repeater%20page.html",
+   "https://radioid.net/database/view?id=310087"
+  ],
+  "confidence": "verified",
+  "note": "Harriman NY, 446.26875 -5 MHz CC7. Our skip list shows it as 446.2688. Plan from the club's NY Metro DMR repeater page, whose file name says 2017; the page lists TS2 as members-only private (no talkgroup)."
+ },
+ {
+  "callsign": "NY4Z",
+  "rx_mhz": 448.125,
+  "tx_mhz": 443.125,
+  "network": "NY-DMR",
+  "cc": 9,
+  "talkgroups": [
+   {
+    "tg": 444,
+    "name": "NY Metro System Wide (full time)",
+    "slot": 1
+   },
+   {
+    "tg": 9998,
+    "name": "Parrot audio test (PTT)",
+    "slot": 1
+   }
+  ],
+  "scope": "repeater",
+  "source_urls": [
+   "http://nydmr.net/2017%20Repeater%20page.html",
+   "https://radioid.net/database/view?id=310330"
+  ],
+  "confidence": "verified",
+  "note": "Mahopac NY, 448.125 -5 MHz CC9. Plan from the club's NY Metro DMR repeater page, whose file name says 2017; the page lists TS2 as members-only private (no talkgroup)."
+ },
+ {
+  "callsign": "NY4Z",
+  "rx_mhz": 448.91875,
+  "tx_mhz": 443.91875,
+  "network": "Bronx-TRBO",
+  "cc": 3,
+  "talkgroups": [
+   {
+    "tg": 444,
+    "name": "NY Metro System Wide (full time)",
+    "slot": 1
+   },
+   {
+    "tg": 9998,
+    "name": "Parrot audio test (PTT)",
+    "slot": 1
+   }
+  ],
+  "scope": "repeater",
+  "source_urls": [
+   "http://nydmr.net/2017%20Repeater%20page.html",
+   "https://radioid.net/database/view?id=313611"
+  ],
+  "confidence": "likely",
+  "note": "Jefferson Valley NY, 448.91875 -5 MHz. The page says CC3, radioid says CC1; cc 3 follows the club page. The separate skip row NY4Z 448.9250 (no color code) is not matched, since no source ties 448.925 to this repeater. Plan from the club's NY Metro DMR repeater page, whose file name says 2017; the page lists TS2 as members-only private (no talkgroup)."
+ },
+ {
+  "callsign": "K2HR",
+  "rx_mhz": 443.6,
+  "tx_mhz": 448.6,
+  "network": "NY-DMR",
+  "cc": 1,
+  "talkgroups": [
+   {
+    "tg": 444,
+    "name": "NY Metro System Wide (full time)",
+    "slot": 1
+   },
+   {
+    "tg": 9998,
+    "name": "Parrot audio test (PTT)",
+    "slot": 1
+   }
+  ],
+  "scope": "repeater",
+  "source_urls": [
+   "http://nydmr.net/2017%20Repeater%20page.html",
+   "https://www.repeaterbook.com/repeaters/details.php?ID=22060&state_id=36",
+   "https://radioid.net/database/view?id=313627"
+  ],
+  "confidence": "verified",
+  "note": "Briarcliff Manor NY, NY4Z 443.600 +5 MHz CC1. RepeaterBook notes: TS1 TG 444 FT, TS1 TG 9998 PTT, TS2 members-only. RepeaterBook lists affiliate Bronx-TRBO."
+ },
+ {
+  "callsign": "K2PUT",
+  "rx_mhz": 438.525,
+  "tx_mhz": 433.525,
+  "network": "NY-DMR",
+  "cc": 12,
+  "talkgroups": [
+   {
+    "tg": 444,
+    "name": "NY Metro System Wide (full time)",
+    "slot": 1
+   },
+   {
+    "tg": 3100,
+    "name": "BM 3100 (PTT)",
+    "slot": 1
+   },
+   {
+    "tg": 9998,
+    "name": "Parrot audio test (PTT)",
+    "slot": 1
+   },
+   {
+    "tg": 310,
+    "name": "TAC 310 (PTT)",
+    "slot": 1
+   },
+   {
+    "tg": 311,
+    "name": "TAC 311 (PTT)",
+    "slot": 1
+   },
+   {
+    "tg": 312,
+    "name": "TAC 312 (PTT)",
+    "slot": 1
+   },
+   {
+    "tg": 31361,
+    "name": "Upstate NY (PTT)",
+    "slot": 1
+   },
+   {
+    "tg": 91,
+    "name": "BM World Wide English (PTT)",
+    "slot": 1
+   },
+   {
+    "tg": 3172,
+    "name": "NE / Regional (PTT)",
+    "slot": 1
+   },
+   {
+    "tg": 3136,
+    "name": "New York State (PTT)",
+    "slot": 1
+   },
+   {
+    "tg": 3,
+    "name": "North America (PTT)",
+    "slot": 1
+   },
+   {
+    "tg": 311438,
+    "name": "WECA (PTT)",
+    "slot": 2
+   }
+  ],
+  "scope": "repeater",
+  "source_urls": [
+   "http://nydmr.net/2017%20Repeater%20page.html",
+   "https://radioid.net/database/view?id=313479"
+  ],
+  "confidence": "verified",
+  "note": "Carmel NY, 438.525 -5 MHz CC12. Page labels TG 311438 on TS2 as PTT. Other TS1 talkgroups are PTT."
+ },
+ {
+  "callsign": "WB2WAK",
+  "rx_mhz": 446.425,
+  "tx_mhz": 441.425,
+  "network": "Bronx-TRBO",
+  "cc": 1,
+  "talkgroups": [
+   {
+    "tg": 444,
+    "name": "NY Metro System Wide (full time)",
+    "slot": 1
+   },
+   {
+    "tg": 1,
+    "name": "World Wide (PTT)",
+    "slot": 1
+   },
+   {
+    "tg": 3,
+    "name": "North America (PTT)",
+    "slot": 1
+   },
+   {
+    "tg": 13,
+    "name": "World Wide English (PTT)",
+    "slot": 1
+   },
+   {
+    "tg": 3172,
+    "name": "NE / Regional (PTT)",
+    "slot": 1
+   },
+   {
+    "tg": 310,
+    "name": "TAC 310 (PTT)",
+    "slot": 1
+   },
+   {
+    "tg": 311,
+    "name": "TAC 311 (PTT)",
+    "slot": 1
+   },
+   {
+    "tg": 8750,
+    "name": "K2ZZ TG (PTT)",
+    "slot": 1
+   },
+   {
+    "tg": 9998,
+    "name": "Parrot audio test (PTT)",
+    "slot": 1
+   },
+   {
+    "tg": 9,
+    "name": "Local Talk Group (full time)",
+    "slot": 1
+   }
+  ],
+  "scope": "repeater",
+  "source_urls": [
+   "http://nydmr.net/2017%20Repeater%20page.html"
+  ],
+  "confidence": "verified",
+  "note": "Malverne NY, 446.4250 -5 MHz CC1, club page lists it as Limarc/WB2WAK. TS2 members-only private. The generator's cached WB2WAK Malverne row is 445.525, which this page does not support."
+ },
+ {
+  "callsign": "WB2ZEX",
+  "rx_mhz": 438.275,
+  "tx_mhz": 433.275,
+  "network": "Bronx-TRBO",
+  "cc": 1,
+  "talkgroups": [
+   {
+    "tg": 444,
+    "name": "NY Metro System Wide (full time)",
+    "slot": 1
+   },
+   {
+    "tg": 1,
+    "name": "World Wide (PTT)",
+    "slot": 1
+   },
+   {
+    "tg": 3,
+    "name": "North America (PTT)",
+    "slot": 1
+   },
+   {
+    "tg": 13,
+    "name": "World Wide English (PTT)",
+    "slot": 1
+   },
+   {
+    "tg": 3172,
+    "name": "NE / Regional (PTT)",
+    "slot": 1
+   },
+   {
+    "tg": 310,
+    "name": "TAC 310 (PTT)",
+    "slot": 1
+   },
+   {
+    "tg": 311,
+    "name": "TAC 311 (PTT)",
+    "slot": 1
+   },
+   {
+    "tg": 333,
+    "name": "DMR Plus Reflector 4604 NY (PTT)",
+    "slot": 1
+   },
+   {
+    "tg": 9998,
+    "name": "Parrot audio test (PTT)",
+    "slot": 1
+   }
+  ],
+  "scope": "repeater",
+  "source_urls": [
+   "http://nydmr.net/2017%20Repeater%20page.html"
+  ],
+  "confidence": "verified",
+  "note": "Brooklyn NY, 438.275 -5 MHz CC1. Plan from the club's NY Metro DMR repeater page, whose file name says 2017; the page lists TS2 as members-only private (no talkgroup)."
+ },
+ {
+  "callsign": "K2ZZ",
+  "rx_mhz": 448.275,
+  "tx_mhz": 443.275,
+  "network": "Bronx-TRBO",
+  "cc": 3,
+  "talkgroups": [
+   {
+    "tg": 3,
+    "name": "North America (full time)",
+    "slot": 1
+   },
+   {
+    "tg": 3100,
+    "name": "BM 3100 (PTT)",
+    "slot": 1
+   },
+   {
+    "tg": 3136,
+    "name": "New York State (PTT)",
+    "slot": 1
+   },
+   {
+    "tg": 31361,
+    "name": "Upstate New York (PTT)",
+    "slot": 1
+   },
+   {
+    "tg": 31342,
+    "name": "Northern New Jersey (PTT)",
+    "slot": 1
+   },
+   {
+    "tg": 3172,
+    "name": "Northeast (PTT)",
+    "slot": 1
+   },
+   {
+    "tg": 310,
+    "name": "TAC 310 (PTT)",
+    "slot": 1
+   },
+   {
+    "tg": 311,
+    "name": "TAC 311 (PTT)",
+    "slot": 1
+   },
+   {
+    "tg": 1,
+    "name": "World Wide (PTT)",
+    "slot": 1
+   },
+   {
+    "tg": 13,
+    "name": "World Wide English (full time)",
+    "slot": 1
+   },
+   {
+    "tg": 9998,
+    "name": "Parrot audio test (PTT)",
+    "slot": 1
+   },
+   {
+    "tg": 9,
+    "name": "Local Talk Group (full time)",
+    "slot": 1
+   },
+   {
+    "tg": 444,
+    "name": "NY Metro System Wide (full time)",
+    "slot": 2
+   },
+   {
+    "tg": 8750,
+    "name": "K2ZZ TG (full time)",
+    "slot": 2
+   }
+  ],
+  "scope": "repeater",
+  "source_urls": [
+   "http://nydmr.net/2017%20Repeater%20page.html",
+   "https://radioid.net/database/view?id=313613"
+  ],
+  "confidence": "likely",
+  "note": "Hoboken NJ, 448.275 -5 MHz CC3. Club page puts TG 444 and 8750 on TS2. The radioid listing notes instead say TS2 TG 2 'NY-NJ Metro' and TS2 TG 8750 linked to BM 31365, TS1 TG 37030 full time. The two sources disagree on TS2 TG 444 vs TG 2, so confidence is likely. radioid also labels this repeater BrandMeister."
+ },
+ {
+  "callsign": "N2FUR",
+  "rx_mhz": 443.09,
+  "tx_mhz": 448.09,
+  "network": "BrandMeister",
+  "cc": 1,
+  "talkgroups": [
+   {
+    "tg": 31226,
+    "name": "",
+    "slot": 1
+   },
+   {
+    "tg": 31226,
+    "name": "",
+    "slot": 2
+   }
+  ],
+  "scope": "repeater",
+  "source_urls": [
+   "https://radioid.net/database/view?id=313784"
+  ],
+  "confidence": "likely",
+  "note": "Belleville NJ. radioid record 313784 lists TG 31226 on both TS1 and TS2 and no name. radioid record 313442 gives the same frequency to N2DMJ with no talkgroups. Not in the BM API."
+ },
+ {
+  "callsign": "KB2UNV",
+  "rx_mhz": 441.3,
+  "tx_mhz": 446.3,
+  "network": "BrandMeister",
+  "cc": 1,
+  "talkgroups": [
+   {
+    "tg": 3134,
+    "name": "New Jersey, 10 minute limit",
+    "slot": 1
+   },
+   {
+    "tg": 31360,
+    "name": "NY-NJ-PA TriState",
+    "slot": 1
+   },
+   {
+    "tg": 93,
+    "name": "North America",
+    "slot": 2
+   },
+   {
+    "tg": 3100,
+    "name": "USA Bridge",
+    "slot": 2
+   },
+   {
+    "tg": 314542,
+    "name": "",
+    "slot": 2
+   }
+  ],
+  "scope": "repeater",
+  "source_urls": [
+   "https://radioid.net/database/view?id=314542"
+  ],
+  "confidence": "likely",
+  "note": "Lake Hopatcong NJ. radioid record 314542 lists these talkgroups and slots. A second radioid record, 312822, shows the same frequency labeled DMR with no talkgroups. Not in the BM API."
+ },
+ {
+  "callsign": "KB2EA",
+  "rx_mhz": 447.725,
+  "tx_mhz": 442.725,
+  "network": "BrandMeister",
+  "cc": 1,
+  "talkgroups": [
+   {
+    "tg": 9,
+    "name": "Local",
+    "slot": 1
+   },
+   {
+    "tg": 3136,
+    "name": "New York State",
+    "slot": 1
+   },
+   {
+    "tg": 91,
+    "name": "BM World Wide",
+    "slot": 1
+   },
+   {
+    "tg": 31656,
+    "name": "",
+    "slot": 1
+   }
+  ],
+  "scope": "repeater",
+  "source_urls": [
+   "https://radioid.net/database/view?id=311888"
+  ],
+  "confidence": "likely",
+  "note": "Staten Island. Listing notes read '447.725 mHz -5megs CC1 TS1 TG-9 TG-3136 TG-91 TG-31656'. radioid record 311888 also lists TG 447 on TS1, which the notes omit, so it is left out. Not in the BM API."
+ },
+ {
+  "callsign": "N2YGI",
+  "rx_mhz": 438.46,
+  "tx_mhz": 433.46,
+  "network": "BrandMeister",
+  "cc": 1,
+  "talkgroups": [
+   {
+    "tg": 202,
+    "name": "Hellas (listing note reads 'TG. 202')",
+    "slot": 1
+   },
+   {
+    "tg": 20208,
+    "name": "YSF Hellas Zone",
+    "slot": 1
+   },
+   {
+    "tg": 31699,
+    "name": "Greek-Americans",
+    "slot": 2
+   }
+  ],
+  "scope": "repeater",
+  "source_urls": [
+   "https://radioid.net/database/view?id=310549",
+   "http://nydmr.net/2017%20Repeater%20page.html"
+  ],
+  "confidence": "likely",
+  "note": "Huntington Station NY. Listing notes: TS1 TG 202 and TG 20208, TS2 TG 31699. radioid record 310549 lists TG 20208 on TS1 and 31699 on TS2 only. Not in the BM API."
+ },
+ {
+  "callsign": "KB2RF",
+  "rx_mhz": 446.1,
+  "tx_mhz": 441.1,
+  "network": "BrandMeister",
+  "cc": 1,
+  "talkgroups": [
+   {
+    "tg": 31660,
+    "name": "Ocean County (PTT)",
+    "slot": 1
+   },
+   {
+    "tg": 2,
+    "name": "Tri-State (on)",
+    "slot": 2
+   }
+  ],
+  "scope": "repeater",
+  "source_urls": [
+   "https://radioid.net/database/view?id=311448"
+  ],
+  "confidence": "likely",
+  "note": "Manalapan NJ. Listing notes: TS2 TG 2 Tri-State on, TS1 TG 31660 Ocean County PTT. The radioid talkgroup table for the same record lists TS1 313333 and TS2 31360 instead, so the two disagree. Not in the BM API."
+ },
+ {
+  "callsign": "NJ2MC",
+  "rx_mhz": 441.8,
+  "tx_mhz": 446.8,
+  "network": "DMR-SE (N2FED)",
+  "cc": 1,
+  "talkgroups": [
+   {
+    "tg": 654,
+    "name": "N2FED network",
+    "slot": 1
+   },
+   {
+    "tg": 31360,
+    "name": "NY-NJ-PA Tri-State",
+    "slot": 2
+   }
+  ],
+  "scope": "repeater",
+  "source_urls": [
+   "https://n2fed.net",
+   "https://radioid.net/database/view?id=314621"
+  ],
+  "confidence": "verified",
+  "note": "Lake Hopatcong NJ. n2fed.net lists 'NJ2MC/R 441.8000 (+) CC1' with TS1 TG 654 and input 446.8000. TS2 31360 comes from radioid record 314621; n2fed.net does not list TS2. The skip reason was a bad +0.6 MHz split; both sources say +5 MHz."
+ },
+ {
+  "callsign": "WR3IRS",
+  "rx_mhz": 440.2875,
+  "tx_mhz": 445.2875,
+  "network": "Interstate",
+  "cc": 1,
+  "talkgroups": [
+   {
+    "tg": 8801,
+    "name": "Delaware Valley (full time)",
+    "slot": 1
+   },
+   {
+    "tg": 8804,
+    "name": "Pack Rats (full time)",
+    "slot": 1
+   },
+   {
+    "tg": 3142,
+    "name": "PA Statewide (full time)",
+    "slot": 1
+   },
+   {
+    "tg": 3172,
+    "name": "Northeast US (full time)",
+    "slot": 1
+   },
+   {
+    "tg": 1,
+    "name": "Worldwide Calling (PTT)",
+    "slot": 1
+   },
+   {
+    "tg": 3,
+    "name": "North America Calling (PTT)",
+    "slot": 1
+   },
+   {
+    "tg": 13,
+    "name": "Worldwide English Calling (PTT)",
+    "slot": 1
+   },
+   {
+    "tg": 2,
+    "name": "NJ-Trbo TriState, Local 2 (full time)",
+    "slot": 2
+   },
+   {
+    "tg": 8,
+    "name": "PA/MD, Local 8 (full time)",
+    "slot": 2
+   },
+   {
+    "tg": 9,
+    "name": "Local Repeat Only (full time)",
+    "slot": 2
+   },
+   {
+    "tg": 3169,
+    "name": "Midwest US Regional (PTT)",
+    "slot": 2
+   },
+   {
+    "tg": 3172,
+    "name": "Northeast US Regional (PTT)",
+    "slot": 2
+   },
+   {
+    "tg": 3173,
+    "name": "Mid-Atlantic US Regional (PTT)",
+    "slot": 2
+   },
+   {
+    "tg": 3174,
+    "name": "Southeastern US Regional (PTT)",
+    "slot": 2
+   },
+   {
+    "tg": 3175,
+    "name": "Southern Plains US Regional (PTT)",
+    "slot": 2
+   },
+   {
+    "tg": 3176,
+    "name": "Southwest US Regional (PTT)",
+    "slot": 2
+   },
+   {
+    "tg": 3177,
+    "name": "Mountain US Regional (PTT)",
+    "slot": 2
+   },
+   {
+    "tg": 3111,
+    "name": "Washington DC Regional (PTT)",
+    "slot": 2
+   },
+   {
+    "tg": 3124,
+    "name": "MD Statewide (PTT)",
+    "slot": 2
+   },
+   {
+    "tg": 3142,
+    "name": "PA Statewide (PTT)",
+    "slot": 2
+   },
+   {
+    "tg": 3151,
+    "name": "VA Statewide (PTT)",
+    "slot": 2
+   },
+   {
+    "tg": 31121,
+    "name": "First Coast NE FL (PTT)",
+    "slot": 2
+   },
+   {
+    "tg": 310,
+    "name": "TAC310 (PTT)",
+    "slot": 2
+   },
+   {
+    "tg": 311,
+    "name": "TAC311 (PTT)",
+    "slot": 2
+   },
+   {
+    "tg": 312,
+    "name": "TAC312 (PTT)",
+    "slot": 2
+   },
+   {
+    "tg": 313,
+    "name": "TAC313 (PTT)",
+    "slot": 2
+   },
+   {
+    "tg": 314,
+    "name": "TAC314 (PTT)",
+    "slot": 2
+   },
+   {
+    "tg": 315,
+    "name": "TAC315 (PTT)",
+    "slot": 2
+   },
+   {
+    "tg": 316,
+    "name": "TAC316 (PTT)",
+    "slot": 2
+   },
+   {
+    "tg": 317,
+    "name": "TAC317 (PTT)",
+    "slot": 2
+   },
+   {
+    "tg": 318,
+    "name": "TAC318 (PTT)",
+    "slot": 2
+   },
+   {
+    "tg": 319,
+    "name": "TAC319 (PTT)",
+    "slot": 2
+   },
+   {
+    "tg": 9998,
+    "name": "DMRX Parrot echo test (PTT)",
+    "slot": 2
+   },
+   {
+    "tg": 9999,
+    "name": "NorCal Audio Meter (PTT)",
+    "slot": 2
+   }
+  ],
+  "scope": "network",
+  "source_urls": [
+   "http://www.broadsci.com/wr3irs/regional.html",
+   "http://www.broadsci.com/wr3irs/delval_cb_tg.html",
+   "https://radioid.net/database/view?id=311094"
+  ],
+  "confidence": "verified",
+  "note": "Warren NJ. Regional page lists '440.2875+ CC1 Warren NJ' in the Delaware Valley c-Bridge Network and says every repeater in a regional network shares one talkgroup plan. TG 2 on TS2 is the NJ-TRBO Tri-State link."
+ },
+ {
+  "callsign": "WR3IRS",
+  "rx_mhz": 443.65,
+  "tx_mhz": 448.65,
+  "network": "Interstate",
+  "cc": 2,
+  "talkgroups": [
+   {
+    "tg": 8801,
+    "name": "Delaware Valley (full time)",
+    "slot": 1
+   },
+   {
+    "tg": 8804,
+    "name": "Pack Rats (full time)",
+    "slot": 1
+   },
+   {
+    "tg": 3142,
+    "name": "PA Statewide (full time)",
+    "slot": 1
+   },
+   {
+    "tg": 3172,
+    "name": "Northeast US (full time)",
+    "slot": 1
+   },
+   {
+    "tg": 1,
+    "name": "Worldwide Calling (PTT)",
+    "slot": 1
+   },
+   {
+    "tg": 3,
+    "name": "North America Calling (PTT)",
+    "slot": 1
+   },
+   {
+    "tg": 13,
+    "name": "Worldwide English Calling (PTT)",
+    "slot": 1
+   },
+   {
+    "tg": 2,
+    "name": "NJ-Trbo TriState, Local 2 (full time)",
+    "slot": 2
+   },
+   {
+    "tg": 8,
+    "name": "PA/MD, Local 8 (full time)",
+    "slot": 2
+   },
+   {
+    "tg": 9,
+    "name": "Local Repeat Only (full time)",
+    "slot": 2
+   },
+   {
+    "tg": 3169,
+    "name": "Midwest US Regional (PTT)",
+    "slot": 2
+   },
+   {
+    "tg": 3172,
+    "name": "Northeast US Regional (PTT)",
+    "slot": 2
+   },
+   {
+    "tg": 3173,
+    "name": "Mid-Atlantic US Regional (PTT)",
+    "slot": 2
+   },
+   {
+    "tg": 3174,
+    "name": "Southeastern US Regional (PTT)",
+    "slot": 2
+   },
+   {
+    "tg": 3175,
+    "name": "Southern Plains US Regional (PTT)",
+    "slot": 2
+   },
+   {
+    "tg": 3176,
+    "name": "Southwest US Regional (PTT)",
+    "slot": 2
+   },
+   {
+    "tg": 3177,
+    "name": "Mountain US Regional (PTT)",
+    "slot": 2
+   },
+   {
+    "tg": 3111,
+    "name": "Washington DC Regional (PTT)",
+    "slot": 2
+   },
+   {
+    "tg": 3124,
+    "name": "MD Statewide (PTT)",
+    "slot": 2
+   },
+   {
+    "tg": 3142,
+    "name": "PA Statewide (PTT)",
+    "slot": 2
+   },
+   {
+    "tg": 3151,
+    "name": "VA Statewide (PTT)",
+    "slot": 2
+   },
+   {
+    "tg": 31121,
+    "name": "First Coast NE FL (PTT)",
+    "slot": 2
+   },
+   {
+    "tg": 310,
+    "name": "TAC310 (PTT)",
+    "slot": 2
+   },
+   {
+    "tg": 311,
+    "name": "TAC311 (PTT)",
+    "slot": 2
+   },
+   {
+    "tg": 312,
+    "name": "TAC312 (PTT)",
+    "slot": 2
+   },
+   {
+    "tg": 313,
+    "name": "TAC313 (PTT)",
+    "slot": 2
+   },
+   {
+    "tg": 314,
+    "name": "TAC314 (PTT)",
+    "slot": 2
+   },
+   {
+    "tg": 315,
+    "name": "TAC315 (PTT)",
+    "slot": 2
+   },
+   {
+    "tg": 316,
+    "name": "TAC316 (PTT)",
+    "slot": 2
+   },
+   {
+    "tg": 317,
+    "name": "TAC317 (PTT)",
+    "slot": 2
+   },
+   {
+    "tg": 318,
+    "name": "TAC318 (PTT)",
+    "slot": 2
+   },
+   {
+    "tg": 319,
+    "name": "TAC319 (PTT)",
+    "slot": 2
+   },
+   {
+    "tg": 9998,
+    "name": "DMRX Parrot echo test (PTT)",
+    "slot": 2
+   },
+   {
+    "tg": 9999,
+    "name": "NorCal Audio Meter (PTT)",
+    "slot": 2
+   }
+  ],
+  "scope": "network",
+  "source_urls": [
+   "http://www.broadsci.com/wr3irs/regional.html",
+   "http://www.broadsci.com/wr3irs/delval_cb_tg.html",
+   "https://radioid.net/database/view?id=310751"
+  ],
+  "confidence": "verified",
+  "note": "Trenton NJ. Regional page lists '443.650+ CC2 Trenton NJ' in the Delaware Valley c-Bridge Network, same shared plan as Warren."
+ },
+ {
+  "callsign": "*",
+  "rx_mhz": null,
+  "network": "Interstate Delaware Valley c-Bridge",
+  "cc": 1,
+  "talkgroups": [
+   {
+    "tg": 8801,
+    "name": "Delaware Valley (full time)",
+    "slot": 1
+   },
+   {
+    "tg": 8804,
+    "name": "Pack Rats (full time)",
+    "slot": 1
+   },
+   {
+    "tg": 3142,
+    "name": "PA Statewide (full time)",
+    "slot": 1
+   },
+   {
+    "tg": 3172,
+    "name": "Northeast US (full time)",
+    "slot": 1
+   },
+   {
+    "tg": 1,
+    "name": "Worldwide Calling (PTT)",
+    "slot": 1
+   },
+   {
+    "tg": 3,
+    "name": "North America Calling (PTT)",
+    "slot": 1
+   },
+   {
+    "tg": 13,
+    "name": "Worldwide English Calling (PTT)",
+    "slot": 1
+   },
+   {
+    "tg": 2,
+    "name": "NJ-Trbo TriState, Local 2 (full time)",
+    "slot": 2
+   },
+   {
+    "tg": 8,
+    "name": "PA/MD, Local 8 (full time)",
+    "slot": 2
+   },
+   {
+    "tg": 9,
+    "name": "Local Repeat Only (full time)",
+    "slot": 2
+   },
+   {
+    "tg": 3169,
+    "name": "Midwest US Regional (PTT)",
+    "slot": 2
+   },
+   {
+    "tg": 3172,
+    "name": "Northeast US Regional (PTT)",
+    "slot": 2
+   },
+   {
+    "tg": 3173,
+    "name": "Mid-Atlantic US Regional (PTT)",
+    "slot": 2
+   },
+   {
+    "tg": 3174,
+    "name": "Southeastern US Regional (PTT)",
+    "slot": 2
+   },
+   {
+    "tg": 3175,
+    "name": "Southern Plains US Regional (PTT)",
+    "slot": 2
+   },
+   {
+    "tg": 3176,
+    "name": "Southwest US Regional (PTT)",
+    "slot": 2
+   },
+   {
+    "tg": 3177,
+    "name": "Mountain US Regional (PTT)",
+    "slot": 2
+   },
+   {
+    "tg": 3111,
+    "name": "Washington DC Regional (PTT)",
+    "slot": 2
+   },
+   {
+    "tg": 3124,
+    "name": "MD Statewide (PTT)",
+    "slot": 2
+   },
+   {
+    "tg": 3142,
+    "name": "PA Statewide (PTT)",
+    "slot": 2
+   },
+   {
+    "tg": 3151,
+    "name": "VA Statewide (PTT)",
+    "slot": 2
+   },
+   {
+    "tg": 31121,
+    "name": "First Coast NE FL (PTT)",
+    "slot": 2
+   },
+   {
+    "tg": 310,
+    "name": "TAC310 (PTT)",
+    "slot": 2
+   },
+   {
+    "tg": 311,
+    "name": "TAC311 (PTT)",
+    "slot": 2
+   },
+   {
+    "tg": 312,
+    "name": "TAC312 (PTT)",
+    "slot": 2
+   },
+   {
+    "tg": 313,
+    "name": "TAC313 (PTT)",
+    "slot": 2
+   },
+   {
+    "tg": 314,
+    "name": "TAC314 (PTT)",
+    "slot": 2
+   },
+   {
+    "tg": 315,
+    "name": "TAC315 (PTT)",
+    "slot": 2
+   },
+   {
+    "tg": 316,
+    "name": "TAC316 (PTT)",
+    "slot": 2
+   },
+   {
+    "tg": 317,
+    "name": "TAC317 (PTT)",
+    "slot": 2
+   },
+   {
+    "tg": 318,
+    "name": "TAC318 (PTT)",
+    "slot": 2
+   },
+   {
+    "tg": 319,
+    "name": "TAC319 (PTT)",
+    "slot": 2
+   },
+   {
+    "tg": 9998,
+    "name": "DMRX Parrot echo test (PTT)",
+    "slot": 2
+   },
+   {
+    "tg": 9999,
+    "name": "NorCal Audio Meter (PTT)",
+    "slot": 2
+   }
+  ],
+  "scope": "network",
+  "source_urls": [
+   "http://www.broadsci.com/wr3irs/regional.html",
+   "http://www.broadsci.com/wr3irs/delval_cb_tg.html"
+  ],
+  "confidence": "verified",
+  "note": "Applies to the Delaware Valley c-Bridge members listed on the regional page, not to every WR3IRS repeater. Montclair and Sussex NJ sit on Interstate3 and differ (Montclair carries NJ and NY statewide full time on TS2)."
+ },
+ {
+  "callsign": "*",
+  "rx_mhz": null,
+  "network": "NY-DMR / Bronx-TRBO",
+  "cc": null,
+  "talkgroups": [
+   {
+    "tg": 444,
+    "name": "NY Metro System Wide (full time)",
+    "slot": 1
+   },
+   {
+    "tg": 9998,
+    "name": "Parrot audio test (PTT)",
+    "slot": 1
+   }
+  ],
+  "scope": "network",
+  "source_urls": [
+   "http://nydmr.net/2017%20Repeater%20page.html",
+   "http://nydmr.net/Metro%20DMR.html"
+  ],
+  "confidence": "likely",
+  "note": "The club page calls TG 444 the systemwide talkgroup of the NY Metro DMR network (also called Bronx-TRBO) and says BM TG 31362 carries it on BrandMeister. Most repeaters on the club page put 444 full time on TS1 and leave TS2 members-only private. Exceptions on TS2: K2JRC 438.5625 and 438.5875, N2YGI sites, NY4Z Mt Beacon 441.450, K2ZZ Hoboken, W2LGB Thiells (NJ-TRBO). Colour code and TS1 PTT lists vary per repeater, so use repeater entries. Not applied to KC2IVF 445.425 (Bronx, CC2) or KF2C 442.15 (Mamaroneck), which the page does not list."
+ },
+ {
+  "callsign": "*",
+  "rx_mhz": null,
+  "network": "NJ-TRBO",
+  "cc": 1,
+  "talkgroups": [
+   {
+    "tg": 3,
+    "name": "North America (full time)",
+    "slot": 1
+   },
+   {
+    "tg": 9,
+    "name": "Local (full time)",
+    "slot": 1
+   },
+   {
+    "tg": 3134,
+    "name": "New Jersey (full time)",
+    "slot": 1
+   },
+   {
+    "tg": 3136,
+    "name": "New York (full time)",
+    "slot": 1
+   },
+   {
+    "tg": 3142,
+    "name": "Pennsylvania (full time)",
+    "slot": 1
+   },
+   {
+    "tg": 2,
+    "name": "Tri-State systemwide (full time)",
+    "slot": 2
+   }
+  ],
+  "scope": "network",
+  "source_urls": [
+   "https://www.radioreference.com/db/sid/8813"
+  ],
+  "confidence": "verified",
+  "note": "Page lists CC1 for sites Carmel NY, Westampton, Martinsville, Manahawkin, Montana Mtn NJ, Fairless Hills PA, CC2 at Scranton PA. On-demand TS1 (10 minute timeout): 1, 13, 91, 93, 310 to 312, 315, 317, 913, 2350, 3100, 3172, 3174, 8951 to 8953, 9998, 23550, 31121, 31124. TG 31340 CNJHAM on TS1 at Martinsville and Montana Mtn only. Plan updated 2025-05-06."
+ }
+]

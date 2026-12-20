@@ -1,0 +1,212 @@
+[
+  {
+    "id": 9,
+    "name": "Local",
+    "network": "BrandMeister",
+    "source_url": "https://api.brandmeister.network/v2/talkgroup/9"
+  },
+  {
+    "id": 8,
+    "name": "Regional",
+    "network": "BrandMeister",
+    "source_url": "https://api.brandmeister.network/v2/talkgroup/8"
+  },
+  {
+    "id": 2,
+    "name": "Cluster",
+    "network": "BrandMeister",
+    "source_url": "https://api.brandmeister.network/v2/talkgroup/2"
+  },
+  {
+    "id": 1,
+    "name": "Local",
+    "network": "BrandMeister",
+    "source_url": "https://api.brandmeister.network/v2/talkgroup/1"
+  },
+  {
+    "id": 93,
+    "name": "North America",
+    "network": "BrandMeister",
+    "source_url": "https://api.brandmeister.network/v2/talkgroup/93"
+  },
+  {
+    "id": 91,
+    "name": "World-wide",
+    "network": "BrandMeister",
+    "source_url": "https://api.brandmeister.network/v2/talkgroup/91"
+  },
+  {
+    "id": 98,
+    "name": "Radio Test",
+    "network": "BrandMeister",
+    "source_url": "https://api.brandmeister.network/v2/talkgroup/98"
+  },
+  {
+    "id": 3100,
+    "name": "USA Bridge",
+    "network": "BrandMeister",
+    "source_url": "https://api.brandmeister.network/v2/talkgroup/3100"
+  },
+  {
+    "id": 3134,
+    "name": "New Jersey - 10 Minute Limit",
+    "network": "BrandMeister",
+    "source_url": "https://api.brandmeister.network/v2/talkgroup/3134"
+  },
+  {
+    "id": 3136,
+    "name": "New York - 10 Minute Limit",
+    "network": "BrandMeister",
+    "source_url": "https://api.brandmeister.network/v2/talkgroup/3136"
+  },
+  {
+    "id": 31340,
+    "name": "CNJHAM",
+    "network": "BrandMeister",
+    "source_url": "https://api.brandmeister.network/v2/talkgroup/31340"
+  },
+  {
+    "id": 31343,
+    "name": "New Jersey TAC",
+    "network": "BrandMeister",
+    "source_url": "https://api.brandmeister.network/v2/talkgroup/31343"
+  },
+  {
+    "id": 31360,
+    "name": "NY-NJ-PA TriState",
+    "network": "BrandMeister",
+    "source_url": "https://api.brandmeister.network/v2/talkgroup/31360"
+  },
+  {
+    "id": 31361,
+    "name": "Upstate NY",
+    "network": "BrandMeister",
+    "source_url": "https://api.brandmeister.network/v2/talkgroup/31361"
+  },
+  {
+    "id": 31362,
+    "name": "NY-Metro",
+    "network": "BrandMeister",
+    "source_url": "https://api.brandmeister.network/v2/talkgroup/31362"
+  },
+  {
+    "id": 31363,
+    "name": "ADK",
+    "network": "BrandMeister",
+    "source_url": "https://api.brandmeister.network/v2/talkgroup/31363"
+  },
+  {
+    "id": 31364,
+    "name": "Lower Hudson Valley",
+    "network": "BrandMeister",
+    "source_url": "https://api.brandmeister.network/v2/talkgroup/31364"
+  },
+  {
+    "id": 31365,
+    "name": "K2MAK",
+    "network": "BrandMeister",
+    "source_url": "https://api.brandmeister.network/v2/talkgroup/31365"
+  },
+  {
+    "id": 31366,
+    "name": "New York TAC",
+    "network": "BrandMeister",
+    "source_url": "https://api.brandmeister.network/v2/talkgroup/31366"
+  },
+  {
+    "id": 31367,
+    "name": "Southern Tier NY",
+    "network": "BrandMeister",
+    "source_url": "https://api.brandmeister.network/v2/talkgroup/31367"
+  },
+  {
+    "id": 31368,
+    "name": "Mid-Hudson Valley",
+    "network": "BrandMeister",
+    "source_url": "https://api.brandmeister.network/v2/talkgroup/31368"
+  },
+  {
+    "id": 31660,
+    "name": "Ocean County NJ",
+    "network": "BrandMeister",
+    "source_url": "https://api.brandmeister.network/v2/talkgroup/31660"
+  },
+  {
+    "id": 31425,
+    "name": "PA Cross-mode",
+    "network": "BrandMeister",
+    "source_url": "https://api.brandmeister.network/v2/talkgroup/31425"
+  },
+  {
+    "id": 3740,
+    "name": "REACT",
+    "network": "BrandMeister",
+    "source_url": "https://api.brandmeister.network/v2/talkgroup/3740"
+  },
+  {
+    "id": 3160,
+    "name": "CAP - Civil Air Patrol",
+    "network": "BrandMeister",
+    "source_url": "https://api.brandmeister.network/v2/talkgroup/3160"
+  },
+  {
+    "id": 460,
+    "name": "China",
+    "network": "BrandMeister",
+    "source_url": "https://api.brandmeister.network/v2/talkgroup/460"
+  },
+  {
+    "id": 46010,
+    "name": "Beijing",
+    "network": "BrandMeister",
+    "source_url": "https://api.brandmeister.network/v2/talkgroup/46010"
+  },
+  {
+    "id": 46021,
+    "name": "Shanghai",
+    "network": "BrandMeister",
+    "source_url": "https://api.brandmeister.network/v2/talkgroup/46021"
+  },
+  {
+    "id": 454,
+    "name": "Hong Kong",
+    "network": "BrandMeister",
+    "source_url": "https://api.brandmeister.network/v2/talkgroup/454"
+  },
+  {
+    "id": 46081,
+    "name": "Hong Kong",
+    "network": "BrandMeister",
+    "source_url": "https://api.brandmeister.network/v2/talkgroup/46081"
+  },
+  {
+    "id": 208,
+    "name": "France",
+    "network": "BrandMeister",
+    "source_url": "https://api.brandmeister.network/v2/talkgroup/208"
+  },
+  {
+    "id": 4000,
+    "name": "Disconnect",
+    "network": "BrandMeister",
+    "source_url": "https://api.brandmeister.network/v2/talkgroup/4000"
+  },
+  {
+    "id": 9990,
+    "name": "Parrot - Private Call ONLY",
+    "network": "BrandMeister",
+    "source_url": "https://api.brandmeister.network/v2/talkgroup/9990"
+  },
+  {
+    "id": 310997,
+    "name": "Parrot",
+    "network": "BrandMeister",
+    "source_url": "https://api.brandmeister.network/v2/talkgroup/310997"
+  },
+  {
+    "id": 310999,
+    "name": "APRS gateway (private call, US master 310; NOT in the API registry, inferred from wiki convention MCC+999)",
+    "network": "BrandMeister",
+    "source_url": "https://wiki.brandmeister.network/index.php/APRS"
+  }
+]

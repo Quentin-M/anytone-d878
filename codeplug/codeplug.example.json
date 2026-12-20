@@ -1,0 +1,732 @@
+{
+  "callsign": "N0CALL",
+  "ham_dmr_id": 1234567,
+  "home": {
+    "lat": 40.7128,
+    "lon": -74.006
+  },
+  "radius_mi": 50,
+  "bm_aprs_repeater": "N0RPT",
+  "radios": {
+    "A": {
+      "home_id": 9000001,
+      "aprs_ssid": 7
+    },
+    "B": {
+      "home_id": 9000002,
+      "aprs_ssid": 9
+    }
+  },
+  "zones": {
+    "order": [
+      "Q&A",
+      "APRS",
+      "DMR BM",
+      "DMR LOC",
+      "FM",
+      "GMRS",
+      "MURS",
+      "SIMPLEX",
+      "NOAA"
+    ],
+    "roles": {
+      "home": "Q&A",
+      "aprs": "APRS",
+      "bm": "DMR BM",
+      "local": "DMR LOC",
+      "fm": "FM",
+      "gmrs": "GMRS",
+      "simplex": "SIMPLEX"
+    },
+    "sorted_by_distance": [
+      "DMR BM",
+      "DMR LOC",
+      "FM"
+    ],
+    "exclude_roaming": [
+      "Q&A",
+      "APRS",
+      "FM",
+      "GMRS",
+      "MURS",
+      "SIMPLEX",
+      "NOAA"
+    ],
+    "max_channels": 250,
+    "scan_list_cap": 50,
+    "block": {
+      "first_no": 100,
+      "min_size": 100,
+      "growth": 1.5,
+      "max_no": 4000
+    },
+    "default_channel": {
+      "FM": {
+        "callsign": "KC2GOW",
+        "rx_mhz": 440.55
+      }
+    },
+    "startup": {
+      "a": {
+        "zone": "Q&A",
+        "channel": "Q&A"
+      },
+      "b": {
+        "zone": "APRS",
+        "channel": "BM APRS"
+      },
+      "b_without_aprs": {
+        "zone": "Q&A",
+        "channel": "Q&A Digi"
+      }
+    }
+  },
+  "static_channels": {
+    "_doc": "zone -> channels. rx/tx in MHz (tx defaults to rx, or rx + tx_offset_mhz). dmr:true applies static_dmr_defaults. contact: 'private:other_home' or 'tg:<id>'. radio_id: '{home}' is HOME-<this radio>, '{call}' is the ham ID.",
+    "Q&A": [
+      {
+        "name": "Q&A",
+        "rx": 462.55,
+        "dec": "D411N",
+        "enc": "D411N",
+        "squelch": "CTCSS/DCS"
+      },
+      {
+        "name": "Q&A Digi",
+        "rx": 462.55,
+        "dmr": true,
+        "contact": "private:other_home",
+        "radio_id": "{home}"
+      },
+      {
+        "name": "Q&A Mix",
+        "rx": 462.55,
+        "dmr": true,
+        "type": "A+D TX A",
+        "dec": "D411N",
+        "enc": "D411N",
+        "squelch": "CTCSS/DCS",
+        "contact": "private:other_home",
+        "radio_id": "{home}"
+      }
+    ],
+    "APRS": [
+      {
+        "name": "APRS 144.390",
+        "rx": 144.39
+      }
+    ],
+    "GMRS": [
+      {
+        "name": "GMRS 1",
+        "rx": 462.5625
+      },
+      {
+        "name": "GMRS 2",
+        "rx": 462.5875
+      },
+      {
+        "name": "GMRS 3",
+        "rx": 462.6125
+      },
+      {
+        "name": "GMRS 4",
+        "rx": 462.6375
+      },
+      {
+        "name": "GMRS 5",
+        "rx": 462.6625
+      },
+      {
+        "name": "GMRS 6",
+        "rx": 462.6875
+      },
+      {
+        "name": "GMRS 7",
+        "rx": 462.7125
+      },
+      {
+        "name": "GMRS 8",
+        "rx": 467.5625,
+        "bw": "12.5K",
+        "power": "Low"
+      },
+      {
+        "name": "GMRS 9",
+        "rx": 467.5875,
+        "bw": "12.5K",
+        "power": "Low"
+      },
+      {
+        "name": "GMRS 10",
+        "rx": 467.6125,
+        "bw": "12.5K",
+        "power": "Low"
+      },
+      {
+        "name": "GMRS 11",
+        "rx": 467.6375,
+        "bw": "12.5K",
+        "power": "Low"
+      },
+      {
+        "name": "GMRS 12",
+        "rx": 467.6625,
+        "bw": "12.5K",
+        "power": "Low"
+      },
+      {
+        "name": "GMRS 13",
+        "rx": 467.6875,
+        "bw": "12.5K",
+        "power": "Low"
+      },
+      {
+        "name": "GMRS 14",
+        "rx": 467.7125,
+        "bw": "12.5K",
+        "power": "Low"
+      },
+      {
+        "name": "GMRS 15",
+        "rx": 462.55
+      },
+      {
+        "name": "GMRS 16",
+        "rx": 462.575
+      },
+      {
+        "name": "GMRS 17",
+        "rx": 462.6
+      },
+      {
+        "name": "GMRS 18",
+        "rx": 462.625
+      },
+      {
+        "name": "GMRS 19",
+        "rx": 462.65
+      },
+      {
+        "name": "GMRS 20",
+        "rx": 462.675
+      },
+      {
+        "name": "GMRS 21",
+        "rx": 462.7
+      },
+      {
+        "name": "GMRS 22",
+        "rx": 462.725
+      },
+      {
+        "name": "GMRS 15R",
+        "rx": 462.55,
+        "tx_offset_mhz": 5
+      },
+      {
+        "name": "GMRS 16R",
+        "rx": 462.575,
+        "tx_offset_mhz": 5
+      },
+      {
+        "name": "GMRS 17R",
+        "rx": 462.6,
+        "tx_offset_mhz": 5
+      },
+      {
+        "name": "GMRS 18R",
+        "rx": 462.625,
+        "tx_offset_mhz": 5
+      },
+      {
+        "name": "GMRS 19R",
+        "rx": 462.65,
+        "tx_offset_mhz": 5
+      },
+      {
+        "name": "GMRS 20R",
+        "rx": 462.675,
+        "tx_offset_mhz": 5
+      },
+      {
+        "name": "GMRS 21R",
+        "rx": 462.7,
+        "tx_offset_mhz": 5
+      },
+      {
+        "name": "GMRS 22R",
+        "rx": 462.725,
+        "tx_offset_mhz": 5
+      }
+    ],
+    "MURS": [
+      {
+        "name": "MURS 1",
+        "rx": 151.82,
+        "bw": "12.5K"
+      },
+      {
+        "name": "MURS 2",
+        "rx": 151.88,
+        "bw": "12.5K"
+      },
+      {
+        "name": "MURS 3",
+        "rx": 151.94,
+        "bw": "12.5K"
+      },
+      {
+        "name": "MURS 4",
+        "rx": 154.57,
+        "bw": "25K"
+      },
+      {
+        "name": "MURS 5",
+        "rx": 154.6,
+        "bw": "25K"
+      }
+    ],
+    "SIMPLEX": [
+      {
+        "name": "146.520 CALL",
+        "rx": 146.52
+      },
+      {
+        "name": "2M 146.535",
+        "rx": 146.535
+      },
+      {
+        "name": "2M 146.550",
+        "rx": 146.55
+      },
+      {
+        "name": "2M 146.565",
+        "rx": 146.565
+      },
+      {
+        "name": "2M 147.420",
+        "rx": 147.42
+      },
+      {
+        "name": "2M 147.435",
+        "rx": 147.435
+      },
+      {
+        "name": "2M 147.450",
+        "rx": 147.45
+      },
+      {
+        "name": "2M 147.465",
+        "rx": 147.465
+      },
+      {
+        "name": "2M 147.555",
+        "rx": 147.555
+      },
+      {
+        "name": "223.500 CALL",
+        "rx": 223.5
+      },
+      {
+        "name": "446.000 CALL",
+        "rx": 446.0
+      },
+      {
+        "name": "DMR 441.000",
+        "rx": 441.0,
+        "dmr": true
+      },
+      {
+        "name": "DMR 446.500",
+        "rx": 446.5,
+        "dmr": true
+      },
+      {
+        "name": "DMR 446.075",
+        "rx": 446.075,
+        "dmr": true
+      },
+      {
+        "name": "DMR 145.510",
+        "rx": 145.51,
+        "dmr": true
+      },
+      {
+        "name": "DMR 145.790",
+        "rx": 145.79,
+        "dmr": true
+      },
+      {
+        "name": "DMR 223.400",
+        "rx": 223.4,
+        "dmr": true
+      }
+    ],
+    "NOAA": [
+      {
+        "name": "WX KWO35",
+        "rx": 162.55,
+        "prohibit": "On"
+      },
+      {
+        "name": "WX 162.400",
+        "rx": 162.4,
+        "prohibit": "On"
+      },
+      {
+        "name": "WX 162.425",
+        "rx": 162.425,
+        "prohibit": "On"
+      },
+      {
+        "name": "WX 162.450",
+        "rx": 162.45,
+        "prohibit": "On"
+      },
+      {
+        "name": "WX 162.475",
+        "rx": 162.475,
+        "prohibit": "On"
+      },
+      {
+        "name": "WX 162.500",
+        "rx": 162.5,
+        "prohibit": "On"
+      },
+      {
+        "name": "WX 162.525",
+        "rx": 162.525,
+        "prohibit": "On"
+      }
+    ]
+  },
+  "static_dmr_defaults": {
+    "cc": 1,
+    "slot": 1,
+    "bw": "12.5K",
+    "dmr_mode": "Simplex",
+    "contact": "tg:99",
+    "radio_id": "{call}"
+  },
+  "power": {
+    "default": "High",
+    "by_zone": {
+      "MURS": "Low"
+    }
+  },
+  "names": {
+    "width": 15,
+    "min_city": 3,
+    "city_abbreviations": {
+      "NEW YORK": "NYC",
+      "NEW YORK CITY": "NYC",
+      "NYC": "NYC",
+      "MANHATTAN": "Manh",
+      "BROOKLYN": "Bkln",
+      "JERSEY CITY": "JC",
+      "STATEN ISLAND": "SI",
+      "BRONX": "Bronx",
+      "QUEENS": "Qns",
+      "NEWARK": "Nwk",
+      "HOBOKEN": "Hobkn",
+      "LONG ISLAND": "LI",
+      "WEST ORANGE": "WOrng",
+      "EAST ORANGE": "EOrng"
+    },
+    "home_contact_prefix": "Q&A-"
+  },
+  "aprs": {
+    "contact_name": "BM APRS",
+    "contact_id": 310999,
+    "channel_name": "BM APRS",
+    "interval_index": 4
+  },
+  "talkgroups": {
+    "favourites": [
+      31360,
+      3134,
+      3136,
+      93,
+      3100,
+      9
+    ],
+    "regional": [
+      3134,
+      3136,
+      31340,
+      31343,
+      31360,
+      31361,
+      31362,
+      31363,
+      31364,
+      31365,
+      31366,
+      31367,
+      31368,
+      31660
+    ],
+    "extra_contacts": [
+      460,
+      46010,
+      46021,
+      454,
+      46081,
+      208,
+      4000,
+      99
+    ],
+    "private_contacts": [
+      {
+        "name": "BM Parrot",
+        "id": 9990
+      },
+      {
+        "name": "BM SMS CFG",
+        "id": 262995
+      }
+    ],
+    "bm_names": {
+      "9": "Local 9",
+      "91": "Worldwide",
+      "93": "N.America",
+      "3100": "USA",
+      "3134": "NJ",
+      "3136": "NY",
+      "4000": "Disconnect",
+      "9990": "Parrot",
+      "31360": "TriState",
+      "31361": "Upstate NY",
+      "31362": "NY Metro",
+      "31364": "L.Hudson",
+      "31366": "NY TAC",
+      "31367": "S.Tier",
+      "31368": "Mid-Hudson",
+      "31340": "CNJHAM",
+      "31343": "NJ TAC",
+      "31660": "Ocean Co",
+      "460": "China",
+      "46010": "Beijing",
+      "46021": "Shanghai",
+      "454": "HongKong",
+      "46081": "HongKong2",
+      "208": "France",
+      "9911": "Emcom US"
+    },
+    "fixed_names": {
+      "99": "DMR Simplex"
+    },
+    "bm_prefix": "BM ",
+    "network_short_names": {
+      "1": "Worldwide",
+      "2": "TriState",
+      "3": "NAmerica",
+      "9": "Local",
+      "13": "English",
+      "444": "Metro",
+      "3134": "NJ",
+      "3136": "NY",
+      "3142": "PA",
+      "3172": "NEast",
+      "3173": "MidAtl",
+      "9998": "Parrot"
+    },
+    "network_prefix": {
+      "nj-trbo": "NJT",
+      "bronx-trbo": "BXT",
+      "ny-dmr": "NYD",
+      "interstate": "IST",
+      "dmr-marc": "MARC",
+      "other": "DMR"
+    },
+    "bm_default_tg": 31360,
+    "names": {
+      "31363": "BM Adirondack",
+      "3160": "BM CivilAirPtrl"
+    },
+    "list_order": [
+      "other_home",
+      "group:4000",
+      "private:9990",
+      "group:31360",
+      "favourites",
+      "group:460",
+      "group:46010",
+      "group:46021",
+      "group:454",
+      "group:208",
+      "aprs_contact",
+      "private:262995",
+      "rest"
+    ]
+  },
+  "networks": {
+    "labels": {
+      "nj-trbo": "NJ-TRBO",
+      "bronx-trbo": "BRONX-TRBO",
+      "ny-dmr": "NY-DMR",
+      "dmr-marc": "DMR-MARC",
+      "other": "DMR-OTHER"
+    },
+    "order": [
+      "nj-trbo",
+      "bronx-trbo",
+      "ny-dmr",
+      "dmr-marc",
+      "other"
+    ],
+    "rank": [
+      "ny-dmr",
+      "nj-trbo",
+      "bronx-trbo",
+      "interstate",
+      "dmr-marc",
+      "other"
+    ],
+    "plan_tgs": {
+      "nj-trbo": [
+        2,
+        3,
+        9,
+        3134,
+        3136,
+        3142,
+        3172
+      ],
+      "bronx-trbo": [
+        444,
+        2,
+        3172,
+        3
+      ],
+      "dmr-marc": [
+        1,
+        3,
+        13,
+        3172,
+        3173
+      ]
+    },
+    "plan_main": {
+      "nj-trbo": {
+        "1": 3134,
+        "2": 2
+      },
+      "bronx-trbo": {
+        "1": 444
+      }
+    },
+    "main_pref": [
+      444,
+      2,
+      3134,
+      3136,
+      3172,
+      3173,
+      3,
+      9,
+      13,
+      1
+    ],
+    "worldwide_tgs": [
+      91,
+      1
+    ]
+  },
+  "roaming": {
+    "zone_name": "DMR ROAM",
+    "max_members": 64,
+    "from_zones": [
+      "DMR BM",
+      "DMR LOC"
+    ]
+  },
+  "radio_settings": {
+    "optional.auto_roaming": 1,
+    "optional.auto_roaming_start_condition": "Out Of Range",
+    "optional.repeater_check": 1,
+    "optional.repeater_check_interval": 0,
+    "optional.repeater_check_reconnections": 0,
+    "optional.repeater_out_of_range_notify": "Bell",
+    "gps.power": 1,
+    "optional.sms_format": "M-SMS",
+    "aprs.digital_report_channel_1": "Current Channel",
+    "aprs.digital_report_call_type_1": "Private Call"
+  },
+  "sources": {
+    "precedence": [
+      "brandmeister",
+      "dmr_plans",
+      "radioid",
+      "repeaterbook",
+      "llm"
+    ]
+  },
+  "llm": {
+    "models": [
+      "claude-haiku-4-5",
+      "sonnet"
+    ],
+    "review_model": "sonnet",
+    "min_confidence": 0.7
+  },
+  "fm_broadcast": {
+    "states": [
+      "NY",
+      "NJ"
+    ],
+    "radius_km": 40.0,
+    "max_stations": 100
+  },
+  "contacts": {
+    "min_entries": 100000,
+    "max_entries": 500000
+  },
+  "hotkeys": {
+    "_doc": "slot -> digital call. Slots not listed keep the radio's value. Slots: Hot Key 1-6, Func Key+0-9, Func Key+*, Func Key+#. call: Group Call | Private Call | All Call. contact: 'private:other_home' or 'tg:<id>'.",
+    "Hot Key 1": {
+      "call": "Private Call",
+      "contact": "private:other_home"
+    },
+    "Func Key+0": {
+      "call": "Group Call",
+      "contact": "tg:4000"
+    }
+  },
+  "sms_presets": [
+    "halo",
+    "what's up",
+    "are you good?",
+    "where are you?",
+    "call me",
+    "on my way",
+    "all good here",
+    "need help, come now",
+    "be home in 10",
+    "running late",
+    "battery low"
+  ],
+  "keys": {
+    "pf1_short": "Monitor",
+    "pf2_short": "APRS Send",
+    "pf3_short": "Digital Monitor",
+    "p1_short": "Main Channel Switch",
+    "p2_short": "V/M",
+    "pf1_long": "APRS Send",
+    "pf2_long": "GPS",
+    "pf3_long": "Power",
+    "p1_long": "Scan",
+    "p2_long": "Channel Type Switch",
+    "digit0_long": "Off",
+    "digit1_long": "Off",
+    "digit2_long": "Off",
+    "digit3_long": "Off",
+    "digit4_long": "Off",
+    "digit5_long": "Off",
+    "digit6_long": "Off",
+    "digit7_long": "Off",
+    "digit8_long": "Off",
+    "digit9_long": "Off"
+  }
+}
