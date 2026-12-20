@@ -1,0 +1,15 @@
+# The vendor's firmware and everything derived from it stay out of the repository.
+firmware/
+work/
+*.bin
+*.zip
+*.CDD
+*.CDI
+*.spi
+*.o
+
+# Codeplugs and settings read from a radio are personal.
+*.atd
+*.rdt
+.env
+__pycache__/
