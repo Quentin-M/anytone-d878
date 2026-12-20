@@ -3,9 +3,8 @@
 violations(out_dir) is the machine check used by the tests; write() adds the human report.
 """
 import csv, os, re
-import settings
+import fetch_repeaterbook, settings
 from collections import Counter, defaultdict
-
 
 
 def zones_cfg():
@@ -72,7 +71,7 @@ def check_radio(d, radio):
         bands = REPEATER_BANDS if zone in repeater_zones() else ANY_BAND
         if not (in_bands(rx, bands) and in_bands(tx, bands)):
             P("out-of-band %s rx %s tx %s" % (n, rx, tx))
-        key = (rx, tx, c["Channel Type"], c["Color Code"], c["Slot"], c["Contact"])
+        key = (rx, tx, c["Channel Type"], c["Color Code"], c["Slot"], c["Contact"], c["CTCSS/DCS Encode"], c["CTCSS/DCS Decode"])
         if key in seen[zone]:
             P("duplicate channel in zone %s: %s" % (zone, n))
         seen[zone].add(key)
@@ -208,7 +207,7 @@ def write(path, out_dir, plan_and_collisions, merge_log):
     L += ["", "## Simplex and offset decisions", "",
           "simplex nodes (' S') %d, rx == tx programmed as listed %d, nonstandard split kept %d, skipped %d, simplex nodes dropped %d" % tuple(
               len(kinds[k]) for k in ("simplex", "samefreq", "nonstandard", "skipped", "dropped")), ""]
-    for kind, title in (("simplex", "simplex node (RepeaterBook offset s or band-plan simplex frequency)"),
+    for kind, title in (("simplex", "simplex node (listed as simplex on RepeaterBook or on a band-plan simplex frequency)"),
                         ("samefreq", "rx == tx, programmed as listed"),
                         ("nonstandard", "nonstandard split, kept"), ("skipped", "skipped (tx outside the ham bands / radio TX range)"),
                         ("dropped", "simplex node dropped (on a programmed repeater output, or already in the SIMPLEX zone)")):
@@ -237,8 +236,7 @@ def write(path, out_dir, plan_and_collisions, merge_log):
     L += ["- %s %.4f: %s" % (r["call"], r["rx"], ", ".join(r["applied"]) if r["accepted"] else "rejected, " + r["reason"]) for r in llm]
     rb = merge_log.get("rb")
     if rb:
-        L += ["", "## RepeaterBook CSV", "", "kept %d, dropped %s" % (rb["kept"], rb["dropped"]),
-              "geocode misses: %s" % (rb["misses"] or "none"), "", "Data courtesy of RepeaterBook.com. https://www.repeaterbook.com"]
+        L += ["", "## RepeaterBook", "", "kept %d, dropped %s" % (rb["kept"], rb["dropped"]), "", fetch_repeaterbook.ATTRIBUTION]
     fmb = merge_log.get("fm_broadcast")
     if fmb is not None:
         L += ["", "## FM broadcast list (%d stations, FCC FM Query, within %g km of home)" % (len(fmb), settings.get()["fm_broadcast"]["radius_km"]), ""]

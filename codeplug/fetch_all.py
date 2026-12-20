@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
-"""Fetch BrandMeister + radioid.net (+ RepeaterBook when configured) and write personal/repeaters.json.
+"""Fetch BrandMeister + radioid.net and write personal/repeaters.json.
 
 Usage: python3 codeplug/fetch_all.py [--refresh]
-RepeaterBook is skipped with one warning unless REPEATERBOOK_TOKEN and a REPEATERBOOK_USER_AGENT
-containing a contact email are set (environment or repo-root .env).
+RepeaterBook is read at build time (fetch_repeaterbook.py).
 """
 import argparse, os, subprocess, sys
-from repeater_model import CACHE, CENTER, HERE, RADIUS_MI, setting
+from repeater_model import CACHE, CENTER, HERE, RADIUS_MI
 
 
 def run(script, *args):
@@ -26,16 +25,7 @@ def main():
     if run("fetch_radioid.py", *pos, *refresh):
         sys.exit("error: radioid fetch failed")
 
-    merge_args = []
-    if "@" not in setting("REPEATERBOOK_USER_AGENT") or not setting("REPEATERBOOK_TOKEN"):
-        print("warning: RepeaterBook skipped (set REPEATERBOOK_TOKEN and a REPEATERBOOK_USER_AGENT with a contact email)", file=sys.stderr)
-    else:
-        rb_out = os.path.join(CACHE, "repeaterbook.json")
-        if run("fetch_repeaterbook.py", *pos, "--out", rb_out):
-            print("warning: RepeaterBook fetch failed, continuing without it", file=sys.stderr)
-        else:
-            merge_args = ["--repeaterbook", rb_out]
-    sys.exit(run("merge_repeaters.py", "--miles", str(RADIUS_MI), *merge_args))
+    sys.exit(run("merge_repeaters.py", "--miles", str(RADIUS_MI)))
 
 
 if __name__ == "__main__":

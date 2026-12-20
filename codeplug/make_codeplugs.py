@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """Build two complete D878UVII codeplugs (radio A, radio B) from personal/repeaters.json and personal/codeplug.json.
 
-  python3 codeplug/make_codeplugs.py [--fetch] [--rb-csv PATH] [--no-llm] [--audit] [--no-contacts] [--out DIR]
+  python3 codeplug/make_codeplugs.py [--fetch] [--no-repeaterbook] [--no-llm] [--audit] [--no-contacts] [--out DIR]
                                            [--write A|B [--port PATH] [--with-contacts [--verify-contacts]]]
 
 Writes personal/out/{A,B}/ (CSVs, settings.json, codeplug.atd, summary.txt) and personal/out/contacts.csv.
 Both radios are identical except the per-radio identity fields in plan() (see RADIO_DIFF in the tests).
 --fetch runs fetch_all.py first (fetch + merge into repeaters.json) and refreshes the radioid.net user database.
 Then: dedupe, optional claude clarification of gaps (cached, --no-llm skips), build A and B, dryrun, audit.
---rb-csv overlays a RepeaterBook website CSV export: it fills the FM zone and missing DMR color codes.
+RepeaterBook (fetch_repeaterbook.py: API, raw responses cached 24 h) fills the FM zone and missing DMR color codes; a failed
+fetch stops the run. --no-repeaterbook builds without it.
 --write programs one radio after a good build (radio_write.py: backup, write, restart wait, read back, compare).
 """
 from collections import Counter
@@ -84,7 +85,7 @@ def resolve_offset(r):
         r["same_freq"] = True
         if r.get("rb_simplex"):
             r["simplex"] = True
-            return r, ("simplex", "RepeaterBook offset s")
+            return r, ("simplex", "listed as simplex on RepeaterBook")
         seg = bandplan.simplex_segment(rx)
         if seg:
             r["simplex"] = True
@@ -294,10 +295,11 @@ class Plan:
         ch.update(kw)
         if ch.get("rep") is not None and "full" not in ch:
             ch["full"] = full_name(ch["rep"])
-        key = (zone, round(ch["rx"], 5), round(ch["tx"], 5), ch["dmr"], ch["cc"], ch["slot"], ch["contact"], ch.get("ctype"))
+        identity = lambda c: (round(c["rx"], 5), round(c["tx"], 5), c["dmr"], c["cc"], c["slot"], c["contact"], c.get("ctype"), c["enc"], c["dec"])
+        key = (zone, *identity(ch))
         if key in self.seen_keys:
             self.dup_channels.append((zone, ch["name"], ch["rx"]))
-            return next(c for c in self.zones[zone] if (round(c["rx"], 5), round(c["tx"], 5), c["dmr"], c["cc"], c["slot"], c["contact"], c.get("ctype")) == key[1:])
+            return next(c for c in self.zones[zone] if identity(c) == key[1:])
         self.seen_keys.add(key)
         self.channels.append(ch)
         self.zones.setdefault(zone, []).append(ch)
@@ -752,14 +754,14 @@ def sha256_file(path):
     return h.hexdigest()
 
 
-def write_manifest(out_dir, cfg, config_path, repeaters_path, rb_csv, flags):
+def write_manifest(out_dir, cfg, config_path, repeaters_path, rb, flags):
     """MANIFEST.json: what a run read, so the same inputs rebuild the same CSVs. Paths are names, never absolute."""
     import hashlib, parse_notes
     inputs = {"repeaters.json": repeaters_path, "dmr_plans.json": dmr_plans.PLANS_FILE, "radioid_user.csv": USER_CSV,
               "fm_broadcast.json": os.path.join(CACHE, "fm_broadcast.json"), "config": config_path}
-    if rb_csv:
-        inputs["repeaterbook.csv"] = rb_csv
     hashes = {k: sha256_file(v) if os.path.exists(v) else None for k, v in inputs.items()}
+    if rb is not None:
+        hashes["repeaterbook"] = hashlib.sha256(json.dumps(rb, sort_keys=True).encode()).hexdigest()
     src = hashlib.sha256()
     for name in sorted(os.listdir(HERE)):
         if name.endswith((".py", ".json")) and not name.startswith("test_"):
@@ -874,6 +876,7 @@ def build_radio(radio, cfg, repeaters, contacts, out_dir, attribution=None, fm_c
     lines += ["  %-14s %9.4f  %s" % s for s in p.skipped]
     if attribution:
         lines += ["", attribution]
+        lines += ["  %-16s %s" % (c["name"], c["rep"]["rb_url"]) for c in p.channels if (c.get("rep") or {}).get("rb_url")]
     lines += ["", "notes:"] + ["  " + n for n in p.notes] + ["", "dryrun output:", dry.strip()]
     with open(j("summary.txt"), "w") as f:
         f.write("\n".join(lines) + "\n")
@@ -883,8 +886,8 @@ def build_radio(radio, cfg, repeaters, contacts, out_dir, attribution=None, fm_c
 def main(argv=None):
     global OUT
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--fetch", action="store_true", help="refresh the sources (BrandMeister, radioid, RepeaterBook API) and re-merge first")
-    ap.add_argument("--rb-csv", help="RepeaterBook website CSV export (fills FM RPT, enriches DMR color codes)")
+    ap.add_argument("--fetch", action="store_true", help="refresh the sources (BrandMeister, radioid) and re-merge first")
+    ap.add_argument("--no-repeaterbook", action="store_true", help="build without RepeaterBook data (no FM repeaters)")
     ap.add_argument("--no-llm", action="store_true", help="deterministic only: records needing clarification stay skipped")
     ap.add_argument("--audit", action="store_true", help="after the build, ask claude for a review of the output (AUDIT-llm.md)")
     ap.add_argument("--no-fm-broadcast", action="store_true", help="skip the FCC FM broadcast station list")
@@ -904,6 +907,8 @@ def main(argv=None):
     if a.write and a.with_contacts and a.no_contacts:
         ap.error("--with-contacts conflicts with --no-contacts")
     OUT = a.out
+    import fetch_repeaterbook
+    fetch_repeaterbook.purge()
     if a.fetch:
         rc = subprocess.run([sys.executable, os.path.join(HERE, "fetch_all.py")]).returncode
         if rc:
@@ -913,18 +918,19 @@ def main(argv=None):
     cfg, repeaters = settings.use(settings.load(a.config)), load_json(a.repeaters)
     summary = {"input": len(repeaters), "by_source": Counter("+".join(sorted(r["sources"])) for r in repeaters)}
 
-    attribution = rb_info = None
-    pairs = []
-    if a.rb_csv:
-        import rb_csv
-        rb, drops, misses = rb_csv.load(a.rb_csv)
-        attribution = rb_csv.ATTRIBUTION
-        print(attribution)
-        rb_info = {"kept": len(rb), "dropped": dict(drops), "misses": [(m["callsign"], m["rx_mhz"], m["city"], m["county"], m["state"]) for m in misses]}
-        repeaters, st, pairs = rb_csv.overlay(repeaters, rb)
-        summary["rb_cc_filled"] = st["cc_filled"]
-    else:
+    attribution = rb_info = rb = None
+    if a.no_repeaterbook:
         repeaters, pairs = dedupe.collapse(repeaters)
+    else:
+        attribution = fetch_repeaterbook.ATTRIBUTION
+        print(attribution)
+        try:
+            rb, drops = fetch_repeaterbook.load((cfg["home"]["lat"], cfg["home"]["lon"]))
+        except fetch_repeaterbook.RepeaterBookUnavailable as e:
+            sys.exit("error: %s" % e)
+        repeaters, st, pairs = fetch_repeaterbook.overlay(repeaters, rb, cfg["radius_mi"])
+        rb_info = {"kept": len(rb) - st["outside_radius"], "dropped": {**drops, "outside_radius": st["outside_radius"]}}
+        summary["rb_cc_filled"] = st["cc_filled"]
     plan_log = []
     plans = dmr_plans.load()
     if plans:
@@ -960,8 +966,8 @@ def main(argv=None):
     for radio in ("A", "B"):
         dry[radio], _ = build_radio(radio, cfg, repeaters, contacts, OUT, attribution, fm_csv, contacts_why)
 
-    write_manifest(OUT, cfg, a.config, a.repeaters, a.rb_csv,
-                   {"fetch": a.fetch, "no_llm": a.no_llm, "no_contacts": a.no_contacts, "no_fm_broadcast": a.no_fm_broadcast})
+    write_manifest(OUT, cfg, a.config, a.repeaters, rb,
+                   {"fetch": a.fetch, "no_repeaterbook": a.no_repeaterbook, "no_llm": a.no_llm, "no_contacts": a.no_contacts, "no_fm_broadcast": a.no_fm_broadcast})
     import audit
     violations = audit.write(os.path.join(OUT, "AUDIT.md"), OUT, PLANS["A"], MERGE_LOG)
     findings = None
@@ -981,8 +987,8 @@ def print_summary(sm, dry, violations, llm_log, stats, rb_info, attribution, fin
     print("\n== summary ==")
     print("sources   %d records %s" % (sm["input"], dict(sm["by_source"])))
     if rb_info:
-        print("          repeaterbook csv kept %d, dropped %s, geocode misses %d, cc filled %d" %
-              (rb_info["kept"], rb_info["dropped"], len(rb_info["misses"]), sm.get("rb_cc_filled", 0)))
+        print("          repeaterbook kept %d, dropped %s, cc filled %d" %
+              (rb_info["kept"], rb_info["dropped"], sm.get("rb_cc_filled", 0)))
     print("merged    %d pairs collapsed (%d asked the model) -> %d records" % (sm["pairs"], sm["pair_questions"], sm["records"]))
     new = stats["items"] - stats["cache_hits"]
     print("llm       %d items: %d cached, %d new, %d calls (%d failed); gap fill accepted %d of %d" %

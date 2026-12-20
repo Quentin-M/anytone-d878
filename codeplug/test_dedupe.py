@@ -34,16 +34,16 @@ class Dedupe(unittest.TestCase):
 
     def test_no_call_matches_on_freqs_cc_and_distance(self):
         a = rec("K2ZZ", 448.275, 443.275, "radioid", cc=3)
-        near = rec("", 448.275, 443.275, "repeaterbook-csv", cc=3, lat=40.71)
-        far = rec("", 448.275, 443.275, "repeaterbook-csv", cc=3, lat=41.9)
-        other_cc = rec("", 448.275, 443.275, "repeaterbook-csv", cc=5)
+        near = rec("", 448.275, 443.275, "repeaterbook", cc=3, lat=40.71)
+        far = rec("", 448.275, 443.275, "repeaterbook", cc=3, lat=41.9)
+        other_cc = rec("", 448.275, 443.275, "repeaterbook", cc=5)
         out, pairs = dedupe.collapse([a, near, far, other_cc])
         self.assertEqual(len(pairs), 1)
         self.assertEqual(len(out), 3)
 
     def test_mixed_mode_becomes_one_record(self):
         dmr = rec("KC2GOW", 440.55, 445.55, "brandmeister", cc=7, nets=["brandmeister"])
-        fm = {**rec("KC2GOW", 440.55, 445.55, "repeaterbook-csv"), "modes": ["fm"], "dmr": None, "fm": {"ctcss_tx": "141.3", "ctcss_rx": None}}
+        fm = {**rec("KC2GOW", 440.55, 445.55, "repeaterbook"), "modes": ["fm"], "dmr": None, "fm": {"ctcss_tx": "141.3", "ctcss_rx": None}}
         out, _ = dedupe.collapse([fm, dmr])
         self.assertEqual((out[0]["modes"], out[0]["fm"]["ctcss_tx"], out[0]["dmr"]["cc"]), (["dmr", "fm"], "141.3", 7))
 

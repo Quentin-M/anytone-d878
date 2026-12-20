@@ -30,7 +30,7 @@ def same_repeater(a, b):
 
 def absorb(keep, other, stats):
     """Fill what `keep` lacks from `other`; `keep` outranks `other`."""
-    for k in ("tx_mhz", "city", "state", "label", "lat", "lon", "distance_mi", "coord_source"):
+    for k in ("tx_mhz", "city", "state", "label", "lat", "lon", "distance_mi", "coord_source", "rb_url"):
         if keep.get(k) in (None, "") and other.get(k) not in (None, ""):
             keep[k] = other[k]
     if not keep["callsign"] and other["callsign"]:

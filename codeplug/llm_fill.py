@@ -1,9 +1,9 @@
 """Fill DMR gaps (network, color code, slot plan) of repeaters the plan would skip, from text we already hold.
 
-Inputs per repeater: radioid network label, ts_linked and details, BrandMeister description, RepeaterBook CSV
-modes/location. One `claude -p` batch pipeline (parse_notes.parse_texts). A result is accepted only when it
+Inputs per repeater: radioid network label, ts_linked and details, BrandMeister description, RepeaterBook
+location. One `claude -p` batch pipeline (parse_notes.parse_texts). A result is accepted only when it
 validates and confidence >= llm.min_confidence (config); networks only replace "other", color codes only fill None, talkgroups only fill an
-empty list. Nothing is fetched from RepeaterBook.
+empty list.
 """
 import json, os
 import parse_notes

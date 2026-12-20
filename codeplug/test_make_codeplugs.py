@@ -12,9 +12,9 @@ import csv, json, os, re, subprocess, sys, tempfile, unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import make_codeplugs as mc
+import test_fetch_repeaterbook as fake
 
 NEEDED = [mc.CLI, mc.CONFIG, os.path.join(mc.ROOT, "personal", "repeaters.json"), mc.BASELINE]
-RB_CSV = os.environ.get("RB_CSV", "")   # optional RepeaterBook export
 ALLOWED_CHANNEL_DIFF = {"Radio ID", "Contact"}   # on the per-radio static channels only (Q&A Digi and Q&A Mix)
 PER_RADIO_CHANNELS = ("Q&A Digi", "Q&A Mix")
 ALLOWED_SETTINGS_DIFF = {"aprs.your_call_ssid", "aprs.digital_report_tg_2"}   # SSID, and the other radio as the Digi GPS target
@@ -32,9 +32,9 @@ class MakeCodeplugs(unittest.TestCase):
         cls.tmp = tempfile.TemporaryDirectory()
         cls.out = cls.tmp.name
         cls.cfg = json.load(open(mc.CONFIG))
-        cls.rb = os.path.exists(RB_CSV)
-        r = subprocess.run([sys.executable, os.path.join(HERE, "make_codeplugs.py"), "--out", cls.out, "--no-llm"] + (["--rb-csv", RB_CSV] if cls.rb else []),
-                           capture_output=True, text=True)
+        cls.api = fake.Api(fake.NEARBY)
+        cls.addClassCleanup(cls.api.close)
+        r = cls.api.make_codeplugs("--out", cls.out, "--no-llm")
         cls.run_out = r.stdout + r.stderr
         if r.returncode:
             raise AssertionError("generator failed:\n" + cls.run_out[-3000:])
@@ -72,8 +72,7 @@ class MakeCodeplugs(unittest.TestCase):
             self.assertEqual([z["Zone Name"] for z in zones],
                              [z for z in mc.settings.get()["zones"]["order"] if z in {x["Zone Name"] for x in zones}])
             self.assertEqual([z["Zone Name"] for z in zones][:4], ["Q&A", "APRS", "DMR BM", "DMR LOC"])
-            fm_zone = {"FM"} if self.rb else set()
-            self.assertEqual((fm_zone | {"MURS"}) - {z["Zone Name"] for z in zones}, set())
+            self.assertEqual({"FM", "MURS"} - {z["Zone Name"] for z in zones}, set())
             self.assertEqual({"GMRS", "SIMPLEX", "NOAA"} - {z["Zone Name"] for z in zones}, set())
             by_zone = {}
             for z in zones:
@@ -176,7 +175,7 @@ class MakeCodeplugs(unittest.TestCase):
                     self.assertEqual(z["A Channel"], first, z["Zone Name"])
             self.assertEqual((zones["DMR BM"]["A Channel"], zones["DMR BM"]["A Channel RX Frequency"]), ("W2RCR SI2", "446.62500"))
             self.assertEqual((zones["DMR LOC"]["A Channel"], zones["DMR LOC"]["A Channel RX Frequency"]), ("W2RCR SI Octn", "446.62500"))
-            self.assertEqual((zones["FM"]["A Channel"], zones["FM"]["A Channel RX Frequency"]), ("KC2GOW Manh", "440.55000")) if self.rb else None
+            self.assertEqual((zones["FM"]["A Channel"], zones["FM"]["A Channel RX Frequency"]), ("KC2GOW Manh", "440.55000"))
             sx = zones["SIMPLEX"]["Zone Channel Member"].split("|")
             self.assertFalse({"70CM 446.025", "70CM 446.050", "APRS RX 144.390", "APRS 144.390"} & set(sx))
             self.assertEqual(ch["APRS 144.390"]["Channel Type"], "A-Analog")
@@ -240,7 +239,7 @@ class MakeCodeplugs(unittest.TestCase):
             order = {}
             for o in rows(self.d(radio, "order.csv")):
                 order.setdefault(o["Zone"], []).append(o)
-            self.assertEqual(set(order), {"DMR BM", "DMR LOC"} | ({"FM"} if self.rb else set()))
+            self.assertEqual(set(order), {"DMR BM", "DMR LOC", "FM"})
             zones = {z["Zone Name"]: z for z in rows(self.d(radio, "zones.csv"))}
             scans = {s["Scan List Name"]: s for s in rows(self.d(radio, "scanlists.csv"))}
             for z, lst in order.items():
@@ -275,14 +274,34 @@ class MakeCodeplugs(unittest.TestCase):
                 w.writerows(rws)
             self.assertTrue(any("scan list DMR LOC" in v for v in audit.violations(bad)), audit.violations(bad))
 
+    def test_repeaterbook_channels_carry_tones_attribution_and_links(self):
+        import fetch_repeaterbook
+        for radio in "AB":
+            ch = {c["Channel Name"]: c for c in rows(self.d(radio, "channels.csv"))}["KC2GOW Manh"]
+            self.assertEqual((ch["Transmit Frequency"], ch["CTCSS/DCS Encode"], ch["CTCSS/DCS Decode"]), ("445.55000", "141.3", "141.3"))
+            summary = open(self.d(radio, "summary.txt")).read()
+            self.assertIn(fetch_repeaterbook.ATTRIBUTION, summary)
+            self.assertRegex(summary, r"\n  KC2GOW Manh +https://www\.repeaterbook\.com/repeaters/details\.php\?state_id=36&ID=1\n")
+
+    def test_audit_accepts_a_shared_frequency_with_another_tone_only(self):
+        import audit, shutil
+        pair = [c for c in rows(self.d("A", "channels.csv")) if c["Scan List"] == "FM" and c["Receive Frequency"] == "440.55000"]
+        self.assertEqual({c["CTCSS/DCS Encode"] for c in pair}, {"141.3", "100.0"})
+        with tempfile.TemporaryDirectory() as bad:
+            shutil.copytree(self.out, bad, dirs_exist_ok=True, ignore=shutil.ignore_patterns("contacts.csv", "*.atd"))
+            p = os.path.join(bad, "A", "channels.csv")
+            s = open(p).read()
+            line = next(l for l in s.splitlines() if "N2TONE" in l)
+            open(p, "w").write(s.replace(line, line.replace("100.0", "141.3")))
+            self.assertTrue(any("duplicate channel in zone FM" in v for v in audit.violations(bad)), audit.violations(bad))
+
     def test_dropped_simplex_nodes_and_audit_names(self):
         audit_md = open(os.path.join(self.out, "AUDIT.md")).read()
         self.assertIn("| zone | channel | full name |", audit_md)
-        if self.rb:
-            names = {c["Channel Name"] for c in rows(self.d("A", "channels.csv"))}
-            self.assertFalse({n for n in names if n.startswith(("KC2OUR", "THROGS"))})
-            self.assertRegex(audit_md, r"simplex node dropped: rx is the output of repeater W2QW")
-            self.assertRegex(audit_md, r"THROGS NECK BRIDGE .*duplicates a channel of the SIMPLEX zone")
+        names = {c["Channel Name"] for c in rows(self.d("A", "channels.csv"))}
+        self.assertFalse({n for n in names if n.startswith(("KC2OUR", "THROGS"))})
+        self.assertRegex(audit_md, r"simplex node dropped: rx is the output of repeater W2QW")
+        self.assertRegex(audit_md, r"THROGS NECK BRIDGE .*duplicates a channel of the SIMPLEX zone")
 
     def test_simplex_and_offset_decisions_are_audited(self):
         audit_md = open(os.path.join(self.out, "AUDIT.md")).read()
@@ -290,9 +309,8 @@ class MakeCodeplugs(unittest.TestCase):
         self.assertIn("## Channel number blocks", audit_md)
         ch = rows(self.d("A", "channels.csv"))
         simplex = [c for c in ch if c["Scan List"] == "FM" and c["Channel Name"].endswith(" S")]
-        if self.rb:
-            self.assertIn("nonstandard split, kept", audit_md)
-            self.assertTrue(simplex)
+        self.assertRegex(audit_md, r"N2SPLIT .*nonstandard split .*kept")
+        self.assertTrue(simplex)
         for c in simplex:
             self.assertEqual(c["Receive Frequency"], c["Transmit Frequency"])
 
@@ -420,14 +438,17 @@ class MakeCodeplugs(unittest.TestCase):
         self.assertEqual(m["inputs_sha256"]["dmr_plans.json"], mc.sha256_file(mc.dmr_plans.PLANS_FILE))
         self.assertEqual(m["inputs_sha256"]["config"], mc.sha256_file(mc.CONFIG))
         self.assertEqual(m["inputs_sha256"]["radioid_user.csv"], mc.sha256_file(mc.USER_CSV))
+        self.assertEqual(len(m["inputs_sha256"]["repeaterbook"]), 64)
+        self.assertEqual(m["flags"]["no_repeaterbook"], False)
         self.assertEqual(len(m["generator"]["git_commit"]), 40)
         self.assertEqual(len(m["generator"]["sources_sha256"]), 64)
         self.assertEqual(m["flags"]["no_llm"], True)
 
     def test_second_run_on_the_same_inputs_is_byte_identical(self):
         with tempfile.TemporaryDirectory() as again:
-            r = subprocess.run([sys.executable, os.path.join(HERE, "make_codeplugs.py"), "--out", again, "--no-llm"] + (["--rb-csv", RB_CSV] if self.rb else []),
-                               capture_output=True, text=True)
+            before = len(self.api.requests)
+            r = self.api.make_codeplugs("--out", again, "--no-llm")
+            self.assertEqual(len(self.api.requests), before, "a second run within 24 h must not call the API")
             self.assertEqual(r.returncode, 0, (r.stdout + r.stderr)[-2000:])
             names = sorted(os.path.relpath(os.path.join(dp, f), self.out) for dp, _, fs in os.walk(self.out) for f in fs)
             self.assertIn(os.path.join("A", "channels.csv"), names)

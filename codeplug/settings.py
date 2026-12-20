@@ -104,10 +104,9 @@ def get():
 
 
 def precedence_rank(source):
-    """Rank of a record source tag in sources.precedence (0 wins). RepeaterBook tags (repeaterbook-csv ...) share one rank."""
+    """Rank of a record source tag in sources.precedence (0 wins)."""
     order = get()["sources"]["precedence"]
-    tag = "repeaterbook" if source.startswith("repeaterbook") else source
-    return order.index(tag) if tag in order else len(order)
+    return order.index(source) if source in order else len(order)
 
 
 def outranks(a, b):

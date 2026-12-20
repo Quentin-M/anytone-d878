@@ -17,11 +17,14 @@ Needs Qt 6. Run with `QT_QPA_PLATFORM=offscreen` on a headless box. Serial port:
 
 ## The one command
 ```
-python3 codeplug/make_codeplugs.py --rb-csv ~/Downloads/RB_<export>.csv --audit
+python3 codeplug/make_codeplugs.py --audit
 ```
 Output in `personal/out/{A,B}/` plus `contacts.csv`, `fm_broadcast.csv`, `AUDIT.md`, `MANIFEST.json`. Flags: `--fetch`
-(refresh all sources), `--rb-csv`, `--no-llm`, `--audit`, `--no-contacts`, `--no-fm-broadcast`, `--out`, `--config`,
+(refresh BrandMeister, radioid and FCC), `--no-repeaterbook`, `--no-llm`, `--audit`, `--no-contacts`, `--no-fm-broadcast`, `--out`, `--config`,
 `--repeaters`, `--write A|B`, `--port`, `--with-contacts`, `--verify-contacts`. A rerun without `--fetch` on the same inputs is byte-identical; `MANIFEST.json` records the input hashes.
+
+RepeaterBook comes from its API: `.env` at the repository root needs `REPEATERBOOK_TOKEN` (the user's own `rbuapp_` token) and
+`REPEATERBOOK_EMAIL`. Never read that file. Raw responses are cached 24 h; a refusal stops the build.
 
 ## Config
 Every decision is in `personal/codeplug.json` (template and key reference: `codeplug/codeplug.example.json`,
@@ -31,7 +34,7 @@ Every decision is in `personal/codeplug.json` (template and key reference: `code
 
 ## Write a radio (the agent runs this itself once the user asked for the write)
 ```
-python3 codeplug/make_codeplugs.py --rb-csv ~/Downloads/RB_<export>.csv --write A [--port PATH] [--with-contacts [--verify-contacts]]
+python3 codeplug/make_codeplugs.py --write A [--port PATH] [--with-contacts [--verify-contacts]]
 ```
 Builds first, then programs radio `A` or `B` (one radio connected; default port is the only `/dev/cu.usbmodem*`):
 wait for the port (120 s), back up to `personal/backup-<date>-<radio>.atd`, `anytone-cli write --yes`, wait out the

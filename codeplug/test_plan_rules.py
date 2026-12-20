@@ -81,6 +81,12 @@ class SimplexAndOffsets(unittest.TestCase):
             self.assertTrue(p.zones["FM"][0]["name"].endswith(" S"), rx)
             self.assertEqual(p.zones["FM"][0]["tx"], rx)
 
+    def test_repeaters_sharing_frequencies_get_a_channel_per_tone(self):
+        pair = lambda call, tone, dlat: rec(call, 146.775, 146.175, dlat=dlat, fm={"ctcss_tx": tone, "ctcss_rx": tone})
+        p = build([pair("N1LLL", "100.0", 0.1), pair("W2NJR", "141.3", 0.2), pair("W2SAME", "100.0", 0.3)])
+        self.assertEqual([(c["rep"]["callsign"], c["enc"], c["dec"]) for c in p.zones["FM"]], [("N1LLL", "100.0", "100.0"), ("W2NJR", "141.3", "141.3")])
+        self.assertEqual([n.split()[0] for _, n, _ in p.dup_channels], ["W2SAME"])
+
     def test_simplex_node_on_a_programmed_repeater_output_is_dropped(self):
         p = build([rec("W2QW", 146.625, 146.025, dlat=0.05), rec("KC2OUR", 146.625, 146.625, dlat=0.02, rb_simplex=True),
                    rec("N2PLN", 146.625, 146.625, dlat=0.03)])

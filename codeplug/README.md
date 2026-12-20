@@ -6,18 +6,30 @@ handling, the out-of-band skip, the drop-simplex-on-repeater-output rule, orderi
 
 ## The command
 
-    python3 codeplug/make_codeplugs.py --rb-csv ~/Downloads/RB_<export>.csv --audit
+    python3 codeplug/make_codeplugs.py --audit
 
-Input files: `personal/repeaters.json` (merged sources), the RepeaterBook CSV, `codeplug/dmr_plans.json`,
+Inputs: `personal/repeaters.json` (merged sources), the RepeaterBook API, `codeplug/dmr_plans.json`,
 `personal/cache/radioid_user.csv`, `personal/cache/fm_broadcast.json`, `personal/codeplug.json`, and the baseline
 `personal/backup-*.atd` read from the radio. Rerunning without `--fetch` on the same inputs gives byte-identical CSVs.
+
+## RepeaterBook access
+
+RepeaterBook fills the FM zone and missing color codes. Set it up once:
+
+1. Accept the export agreement and generate your `rbuapp_` token for `anytone-codeplug`:
+   https://www.repeaterbook.com/user/api_apps.php (the token is shown once).
+2. Put `REPEATERBOOK_TOKEN=rbuapp_...` and `REPEATERBOOK_EMAIL=<your email>` in `.env` at the repository root.
+
+A build asks for NJ, NY, CT and PA, the states the app is approved for, in four requests. Raw responses stay in
+`personal/cache/repeaterbook/` for 24 hours, so more builds that day make no request; the first run after that deletes them.
+A refused or failed request stops the build before any radio is touched. Data courtesy of RepeaterBook.com.
 
 ## Flags
 
 | Flag | Effect |
 |---|---|
-| `--fetch` | run `fetch_all.py` (BrandMeister, radioid, RepeaterBook API, merge into `repeaters.json`), download `user.csv` again, refresh the FCC FM list |
-| `--rb-csv PATH` | overlay a RepeaterBook website CSV export: fills the FM zone and missing color codes |
+| `--fetch` | run `fetch_all.py` (BrandMeister, radioid, merge into `repeaters.json`), download `user.csv` again, refresh the FCC FM list |
+| `--no-repeaterbook` | build without RepeaterBook: no token needed, no FM repeaters |
 | `--no-llm` | deterministic only: no `claude -p` calls, cached answers are not read either |
 | `--audit` | ask a model to review the output into `AUDIT-llm.md` (advisory) |
 | `--no-contacts` | skip the radioid contact database (about 320000 rows, 500000 fit on the radio) |
@@ -104,13 +116,13 @@ a different list on the radio, and the friend flag needs it. The radio id list h
 `personal/out/` holds, per radio in `A/` and `B/`: `channels.csv`, `zones.csv`, `scanlists.csv`, `talkgroups.csv`,
 `radio_ids.csv`, `rxgroups.csv`, `roaming_channels.csv`, `roaming_zones.csv`, `friends.csv`, `order.csv`,
 `settings.json`, `codeplug.atd`, `fields.txt` (decoded values), `build.log`, `dryrun.log`, `summary.txt` (zones, power,
-channel blocks, skipped repeaters). Shared: `contacts.csv`, `fm_broadcast.csv`, `AUDIT.md` (checks and decisions),
+channel blocks, skipped repeaters, RepeaterBook links). Shared: `contacts.csv`, `fm_broadcast.csv`, `AUDIT.md` (checks and decisions),
 `AUDIT-llm.md` (advisory review), `MANIFEST.json` (sha256 of every input, the generator commit and source hash, the LLM
 cache keys used).
 
 ## Write a radio
 
-    python3 codeplug/make_codeplugs.py --rb-csv ~/Downloads/RB_<export>.csv --write A [--port PATH] [--with-contacts [--verify-contacts]]
+    python3 codeplug/make_codeplugs.py --write A [--port PATH] [--with-contacts [--verify-contacts]]
 
 The build runs first; a failed dryrun or audit stops before the radio is touched. Then, for radio A (or B):
 
@@ -128,7 +140,7 @@ Connect one radio at a time. A failure after step 3 names the backup file to res
 
 ## Tests
 
-    for t in test_make_codeplugs test_plan_rules test_names test_tg_names test_keys test_contacts test_config test_radio_write test_dedupe test_rb_csv; do
+    for t in test_make_codeplugs test_plan_rules test_names test_tg_names test_keys test_contacts test_config test_radio_write test_dedupe test_fetch_repeaterbook; do
       python3 codeplug/$t.py; done
     bash cps/tests/cli_roundtrip/run.sh build/cli/anytone-cli
 

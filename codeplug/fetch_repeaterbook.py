@@ -1,39 +1,55 @@
-#!/usr/bin/env python3
-"""Fetch RepeaterBook repeaters (2m/70cm FM + DMR, on-air) near a point via the official API.
+"""RepeaterBook repeaters (2m/70cm FM and DMR, on air) near home, through the official API.
 
-Rules: https://www.repeaterbook.com/wiki/doku.php?id=api
-  - Token auth (X-RB-App-Token). Scripts/desktop tools use a PERSONAL `rbuapp_` token
-    generated at https://www.repeaterbook.com/user/api_apps.php (shown once).
-    Access request page: https://www.repeaterbook.com/api/token_request.php
-  - A unique User-Agent with an app identifier and a working contact email is required.
-  - Personal use only; keep responses only as long as the workflow needs.
+Rules: https://www.repeaterbook.com/wiki/doku.php?id=api, and the approval of this app (id 173):
+  - Every user sends their own `rbuapp_` token (https://www.repeaterbook.com/user/api_apps.php) and accepts the
+    export agreement in their account first.
+  - The User-Agent is `anytone-codeplug/<version>` plus the project URL and the user's contact email.
+  - Only NJ, NY, CT and PA, for programming one's own radios by hand.
+  - Raw responses live in personal/cache/repeaterbook/ for at most 24 hours. `purge` deletes the expired ones at the
+    start of every make_codeplugs.py run. Records go straight into the build and never into repeaters.json.
 
-Env (process env first, then the repo-root .env; values are never printed):
-  REPEATERBOOK_TOKEN       personal token
-  REPEATERBOOK_USER_AGENT  full UA with a working contact email; without '@' RepeaterBook is skipped
-Amateur repeaters come from export.php; GMRS repeaters from the same endpoint with stype=gmrs.
-Field names are unverified: lookups are case/punctuation-insensitive and unknown or missing keys are logged.
+Settings (environment, then the repo-root .env; the token is never printed): REPEATERBOOK_TOKEN, REPEATERBOOK_EMAIL.
+The response is untrusted: size, record count and field lengths are bounded and every value is validated.
 """
-import argparse, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
+import http.client, json, os, re, time, urllib.error, urllib.parse, urllib.request
 from collections import Counter
-from repeater_model import CACHE, CENTER, RADIUS_MI, in_band, miles, setting
+import dedupe
+from repeater_model import CACHE, in_band, miles, setting
 
 API = "https://www.repeaterbook.com/api/export.php"
-# FIPS state ids: CT, NJ, NY, PA
-DEFAULT_STATES = {"09": "CT", "34": "NJ", "36": "NY", "42": "PA"}
-GMRS_BAND = (460.0, 470.0)
-NETWORKS = ("BrandMeister", "TGIF", "DMR-MARC", "MARC", "Motorola", "Cleveland", "NXDN", "ADN", "Phoenix",
-            "Northeast DMR", "NEDMR", "DMR+", "FreeDMR", "Hytera")
+DETAILS = "https://www.repeaterbook.com/repeaters/details.php?state_id=%s&ID=%s"
+ATTRIBUTION = "Data courtesy of RepeaterBook.com. https://www.repeaterbook.com"
+APP = "anytone-codeplug/0.2 (+https://github.com/Quentin-M/anytone-d878; %s)"
+STATES = {"09": "CT", "34": "NJ", "36": "NY", "42": "PA"}   # FIPS ids the approval covers
+SOURCE = "repeaterbook"
+CACHE_DIR = os.path.join(CACHE, "repeaterbook")
+MAX_AGE_S = 24 * 3600
+MAX_BYTES, MAX_RECORDS, MAX_FIELD = 32 * 1024 * 1024, 20000, 200
+MAX_SPLIT_MHZ = 10
+ATTEMPTS, MAX_RETRY_AFTER_S, PAUSE_S, TIMEOUT_S = 3, 120, 1, 60
+CTCSS = {"62.5", "67.0", "69.3", "71.9", "74.4", "77.0", "79.7", "82.5", "85.4", "88.5", "91.5", "94.8", "97.4", "100.0",
+         "103.5", "107.2", "110.9", "114.8", "118.8", "123.0", "127.3", "131.8", "136.5", "141.3", "146.2", "151.4",
+         "156.7", "159.8", "162.2", "165.5", "167.9", "171.3", "173.8", "177.3", "179.9", "183.5", "186.2", "189.9",
+         "192.8", "196.6", "199.5", "203.5", "206.5", "210.7", "218.1", "225.7", "229.1", "233.6", "241.8", "250.3", "254.1"}
+ABBR = {"New Jersey": "NJ", "New York": "NY", "Connecticut": "CT", "Pennsylvania": "PA"}
+CALL_RE = re.compile(r"[A-Z0-9/\-]{3,12}")
+EMAIL_RE = re.compile(r"[^\s@()<>;]+@[^\s@()<>;]+\.[^\s@()<>;]+")
 
-TOKEN_HELP = """\
-REPEATERBOOK_TOKEN is not set (env or .env). RepeaterBook API access is token-only.
-  1. Sign in at https://www.repeaterbook.com and open https://www.repeaterbook.com/user/api_apps.php
-     to generate a personal `rbuapp_` token (shown once). If self-service is not enabled yet,
-     request access at https://www.repeaterbook.com/api/token_request.php (pick the
-     "distributed app / script" path; non-commercial use may be free, approval is discretionary).
-  2. export REPEATERBOOK_TOKEN=rbuapp_...
-  3. export REPEATERBOOK_USER_AGENT='anytone-codeplug/0.1 (+contact: <your working email>)'
-     The API requires a unique User-Agent with an app id and a working contact email."""
+# The API page names its fields in prose only, so keys are matched without case or punctuation.
+FIELDS = {
+    "rx": ("frequency",), "tx": ("inputfreq", "inputfrequency"), "pl": ("pl", "plctcssuplink"),
+    "tsq": ("tsq", "plctcsstsqdownlink"), "call": ("callsign",), "city": ("nearestcity", "locationnearestcity"),
+    "landmark": ("landmark",), "state": ("state",), "lat": ("lat", "latitude"), "lon": ("long", "lon", "longitude"),
+    "status": ("operationalstatus",), "fm": ("fmanalog", "analogcapable"), "dmr": ("dmr", "dmrcapable"),
+    "cc": ("dmrcolorcode",), "state_id": ("stateid",), "id": ("rptrid", "repeaterid"),
+}
+
+SETUP = """%s
+  1. Accept the export agreement and generate your `rbuapp_` token: https://www.repeaterbook.com/user/api_apps.php
+  2. Put both lines in .env at the repository root:
+       REPEATERBOOK_TOKEN=rbuapp_...
+       REPEATERBOOK_EMAIL=<your working email>
+Build without RepeaterBook data: --no-repeaterbook"""
 
 
 class RepeaterBookUnavailable(RuntimeError):
@@ -42,215 +58,170 @@ class RepeaterBookUnavailable(RuntimeError):
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, *a, **k):
-        return None  # token must never follow a redirect
+        return None   # a redirect would carry the token to another URL; urllib raises HTTPError instead
 
 
-def fetch_state(state_id, token, ua, cache_dir, use_cache, gmrs=False):
-    cache = os.path.join(cache_dir, f"repeaterbook_{'gmrs_' if gmrs else ''}state{state_id}.json")
-    if use_cache and os.path.exists(cache) and time.time() - os.path.getmtime(cache) < 86400:
-        with open(cache) as f:
-            return json.load(f)
-    q = {"state_id": state_id, "country": "United States"}
-    if gmrs:
-        q["stype"] = "gmrs"
-    url = API + "?" + urllib.parse.urlencode(q)
-    req = urllib.request.Request(url, headers={"X-RB-App-Token": token, "User-Agent": ua, "Accept": "application/json"})
-    opener = urllib.request.build_opener(NoRedirect)
-    for attempt in range(3):
-        try:
-            with opener.open(req, timeout=60) as r:
-                body = r.read(64 * 1024 * 1024)
-            break
-        except urllib.error.HTTPError as e:
-            detail = e.read(2000).decode("utf-8", "replace")
-            if e.code == 429 and attempt < 2:
-                time.sleep(min(int(e.headers.get("Retry-After", "30") or 30), 120))
-                continue
-            raise RepeaterBookUnavailable(f"state {state_id}: HTTP {e.code} {detail.strip()[:300]} (auth/scope/UA errors are not retried)")
-        except urllib.error.URLError as e:
-            raise RepeaterBookUnavailable(f"state {state_id}: {e}")
-    data = json.loads(body)
-    if isinstance(data, dict) and "results" not in data:
-        raise RepeaterBookUnavailable(f"state {state_id}: unexpected response {str(data)[:300]}")
-    os.makedirs(cache_dir, exist_ok=True)
-    with open(cache, "w") as f:
-        json.dump(data, f)
-    time.sleep(1)
-    return data
+def credentials():
+    """-> (token, User-Agent), or RepeaterBookUnavailable with the setup steps."""
+    token, email = setting("REPEATERBOOK_TOKEN"), setting("REPEATERBOOK_EMAIL")
+    if not re.fullmatch(r"rbuapp_[\x21-\x7e]+", token):
+        raise RepeaterBookUnavailable(SETUP % ("REPEATERBOOK_TOKEN is not an `rbuapp_` token." if token else "REPEATERBOOK_TOKEN is not set."))
+    if not EMAIL_RE.fullmatch(email):
+        raise RepeaterBookUnavailable(SETUP % "REPEATERBOOK_EMAIL is not set to an email address.")
+    return token, APP % email
 
 
-def slug(k):
-    return re.sub(r"[^a-z0-9]", "", str(k).lower())
+def fresh(path):
+    return 0 <= time.time() - os.path.getmtime(path) < MAX_AGE_S
 
 
-# canonical name -> accepted slugged spellings
-FIELDS = {
-    "freq": ("frequency", "outputfreq", "outputfrequency", "output", "freq"),
-    "input": ("inputfreq", "inputfrequency", "input"),
-    "pl": ("pl", "ctcss", "pltone", "tone"),
-    "tsq": ("tsq", "tonesquelch"),
-    "city": ("nearestcity", "city"),
-    "state": ("state",),
-    "lat": ("lat", "latitude"),
-    "lon": ("long", "lon", "lng", "longitude"),
-    "call": ("callsign", "call"),
-    "status": ("operationalstatus", "status"),
-    "fm": ("fmanalog", "fm", "analog"),
-    "dmr": ("dmr",),
-    "cc": ("dmrcolorcode", "colorcode"),
-    "dmr_id": ("dmrid",),
-    "notes": ("notes",), "comments": ("comments",), "landmark": ("landmark",), "use": ("use",),
-    "updated": ("lastupdate", "updated"),
-    "p25": ("apcop25", "p25"), "nxdn": ("nxdn",), "dstar": ("dstar",), "fusion": ("systemfusion", "fusion"),
-    "m17": ("m17",), "tetra": ("tetra",),
-}
-KNOWN_SLUGS = {a for v in FIELDS.values() for a in v} | {
-    slug(k) for k in ("State ID", "Rptr ID", "County", "Country", "Precise", "AllStar Node", "EchoLink Node", "IRLP Node",
-                       "Wires Node", "FM Bandwidth", "P-25 NAC", "M17 CAN", "Tetra MCC", "Tetra MNC", "Tetra Color Code",
-                       "NXDN RAN", "Service", "Mode", "Sponsor", "Emergency", "Notes", "Source")}
-REQUIRED = ("freq", "call", "lat", "lon")
+def purge():
+    """Delete raw responses older than 24 hours. -> number deleted."""
+    if not os.path.isdir(CACHE_DIR):
+        return 0
+    old = [f for f in (os.path.join(CACHE_DIR, n) for n in os.listdir(CACHE_DIR)) if not fresh(f)]
+    for f in old:
+        os.unlink(f)
+    return len(old)
 
 
-class Row:
-    """Case/punctuation-insensitive view of one RepeaterBook record."""
-    def __init__(self, r):
-        self.raw = r
-        self.by = {slug(k): v for k, v in r.items()}
-
-    def get(self, name):
-        for alias in FIELDS[name]:
-            if alias in self.by:
-                return self.by[alias]
-        return None
-
-
-def yes(v):
-    return str(v or "").strip().lower() in ("yes", "y", "true", "1")
-
-
-def num(v):
+def parse(body, what):
+    """Response bytes -> list of raw records."""
+    if len(body) > MAX_BYTES:
+        raise RepeaterBookUnavailable("%s: response larger than %d bytes" % (what, MAX_BYTES))
     try:
-        return float(str(v).strip())
+        data = json.loads(body)
+    except (ValueError, RecursionError) as e:
+        raise RepeaterBookUnavailable("%s: response is not JSON (%s)" % (what, e))
+    results = data.get("results") if isinstance(data, dict) else None
+    if not isinstance(results, list) or not all(isinstance(r, dict) for r in results):
+        raise RepeaterBookUnavailable("%s: unexpected response %.300s" % (what, data))
+    if not 0 < len(results) <= MAX_RECORDS:
+        raise RepeaterBookUnavailable("%s: %d records, expected 1 to %d" % (what, len(results), MAX_RECORDS))
+    return results
+
+
+def request(state_id, token, agent):
+    """One GET. Only a 429 is retried, after the wait the server asks for."""
+    what = "RepeaterBook %s" % STATES[state_id]
+    url = API + "?" + urllib.parse.urlencode({"state_id": state_id, "country": "United States"})
+    req = urllib.request.Request(url, headers={"X-RB-App-Token": token, "User-Agent": agent, "Accept": "application/json"})
+    opener = urllib.request.build_opener(NoRedirect)
+    for attempt in range(1, ATTEMPTS + 1):
+        try:
+            with opener.open(req, timeout=TIMEOUT_S) as r:
+                return r.read(MAX_BYTES + 1)
+        except urllib.error.HTTPError as e:
+            with e:
+                detail = e.read(300).decode("utf-8", "replace").strip()
+            after = (e.headers.get("Retry-After") or "30").strip()
+            if e.code == 429 and attempt < ATTEMPTS and after.isdigit() and int(after) <= MAX_RETRY_AFTER_S:
+                time.sleep(int(after))
+                continue
+            wait = ", Retry-After %s" % after if e.code == 429 else ""
+            raise RepeaterBookUnavailable("%s: HTTP %d%s %s" % (what, e.code, wait, detail))
+        except (OSError, http.client.HTTPException) as e:
+            raise RepeaterBookUnavailable("%s: %s: %s" % (what, type(e).__name__, e))
+
+
+def state_records(state_id, creds):
+    """Raw records of one state, from the 24 h cache or the API. `creds` is called only when a request is needed."""
+    path = os.path.join(CACHE_DIR, "state-%s.json" % state_id)
+    if os.path.exists(path) and fresh(path):
+        with open(path, "rb") as f:
+            return parse(f.read(MAX_BYTES + 1), path)
+    body = request(state_id, *creds())
+    records = parse(body, "RepeaterBook %s" % STATES[state_id])
+    os.makedirs(CACHE_DIR, exist_ok=True)
+    with open(path + ".part", "wb") as f:
+        f.write(body)
+    os.replace(path + ".part", path)
+    time.sleep(PAUSE_S)
+    return records
+
+
+def number(v):
+    try:
+        return float(v)
     except (TypeError, ValueError):
         return None
 
 
 def tone(v):
-    v = str(v or "").strip()
-    return v if v and v.lower() not in ("none", "0", "-") else ""
+    """CTCSS 'xxx.x' from the list, DCS 'Dnnn' -> 'DnnnN', anything else (blank, CSQ, junk) -> None."""
+    s = v.upper()
+    n = number(s)
+    if n is not None:
+        c = "%.1f" % n
+        return c if c in CTCSS else None
+    m = re.fullmatch(r"D([0-7]{3})([NI]?)", s)
+    return "D%s%s" % (m.group(1), m.group(2) or "N") if m else None
 
 
-def normalize(raw, lat0, lon0, gmrs=False):
-    """Return (entry, None) or (None, drop_reason)."""
-    r = Row(raw)
-    out_mhz, in_mhz = num(r.get("freq")), num(r.get("input"))
-    if out_mhz is None:
-        return None, "no_frequency"
-    if gmrs:
-        if not GMRS_BAND[0] <= out_mhz <= GMRS_BAND[1]:
-            return None, "out_of_band"
-    elif not in_band(out_mhz):
+def record(raw, home):
+    """One API record -> (repeater record, None) or (None, drop reason)."""
+    by = {re.sub(r"[^a-z0-9]", "", str(k).lower()): v for k, v in raw.items()}
+
+    def get(name):
+        v = next((by[a] for a in FIELDS[name] if by.get(a) is not None), "")
+        return re.sub(r"[\x00-\x1f\x7f]+", " ", str(v)).strip()[:MAX_FIELD]
+
+    rx, tx = number(get("rx")), number(get("tx"))
+    if not in_band(rx):
         return None, "out_of_band"
-    status = str(r.get("status") or "").strip()
-    if status and status.lower().replace("-", "").replace(" ", "") != "onair":
+    if re.sub(r"[^a-z]", "", get("status").lower()) not in ("", "onair"):
         return None, "not_on_air"
-    lat, lon = num(r.get("lat")), num(r.get("lon"))
-    if lat is None or lon is None or (lat == 0 and lon == 0):
-        return None, "no_coordinates"
-    dist = miles(lat0, lon0, lat, lon)
-    modes = []
-    if gmrs or yes(r.get("fm")):
-        modes.append("fm")
-    if yes(r.get("dmr")):
-        modes.append("dmr")
-    for key, name in (("p25", "p25"), ("nxdn", "nxdn"), ("dstar", "dstar"), ("fusion", "fusion"), ("m17", "m17"), ("tetra", "tetra")):
-        if yes(r.get(key)):
-            modes.append(name)
-    if "fm" not in modes and "dmr" not in modes:
+    modes = [m for m in ("fm", "dmr") if get(m).lower() in ("yes", "true", "1")]
+    if not modes:
         return None, "no_fm_or_dmr"
-    pl, tsq = tone(r.get("pl")), tone(r.get("tsq"))
-    notes = "\n".join(str(r.get(k)).strip() for k in ("notes", "comments", "landmark", "use") if r.get(k) and str(r.get(k)).strip())
-    cc = str(r.get("cc") or "").strip()
-    hint = [n for n in NETWORKS if re.search(re.escape(n), notes, re.I)]
+    if tx is None or not abs(tx - rx) <= MAX_SPLIT_MHZ:
+        return None, "bad_input_freq"
+    lat, lon = number(get("lat")), number(get("lon"))
+    if lat is None or lon is None or not (-90 <= lat <= 90 and -180 <= lon <= 180) or lat == lon == 0:
+        return None, "no_coordinates"
+    call, city, cc = get("call").upper(), get("city"), get("cc")
+    ids = get("state_id"), get("id")
+    rx, tx = round(rx, 5), round(tx, 5)
     return {
-        "source": "repeaterbook-gmrs" if gmrs else "repeaterbook",
-        "callsign": str(r.get("call") or "").strip().upper(),
-        "rx_mhz": out_mhz,
-        "tx_mhz": in_mhz,
-        "ctcss_tx": pl or None,   # tone the repeater expects from the radio (uplink PL)
-        "ctcss_rx": tsq or None,  # tone-squelch (TSQ)
-        "modes": modes,
-        "gmrs": gmrs,
-        "dmr": {"cc": int(cc) if cc.isdigit() and int(cc) <= 15 else None, "id": str(r.get("dmr_id") or "").strip() or None,
-                "network_hint": hint} if "dmr" in modes else None,
-        "city": str(r.get("city") or "").strip(),
-        "state": str(r.get("state") or "").strip(),
-        "lat": lat, "lon": lon,
-        "distance_mi": round(dist, 2),
-        "last_update": str(r.get("updated") or "").strip(),
-        "notes": notes,
+        "callsign": call if CALL_RE.fullmatch(call) else "", "rx_mhz": rx, "tx_mhz": tx, "modes": modes,
+        "fm": {"ctcss_tx": tone(get("pl")), "ctcss_rx": tone(get("tsq"))} if "fm" in modes else None,
+        "dmr": {"cc": int(cc) if re.fullmatch(r"\d|1[0-5]", cc, re.ASCII) else None, "networks": ["other"], "network_labels": [],
+                "talkgroups": []} if "dmr" in modes else None,
+        "gmrs": False, "city": city, "label": (get("landmark") or city).upper(), "state": ABBR.get(get("state"), get("state")),
+        "lat": lat, "lon": lon, "distance_mi": round(miles(*home, lat, lon), 1), "sources": [SOURCE],
+        "rb_simplex": rx == tx, "rb_url": DETAILS % ids if all(re.fullmatch(r"[0-9]{1,9}", i) for i in ids) else None, "notes": "",
     }, None
 
 
-def fetch(lat, lon, radius, states=tuple(DEFAULT_STATES), use_cache=True, gmrs=True):
-    """Return (entries, report). Raises RepeaterBookUnavailable on missing config or API refusal."""
-    # Required by the RepeaterBook API terms on every use.
-    print("Data courtesy of RepeaterBook.com. https://www.repeaterbook.com", file=sys.stderr)
-    token = setting("REPEATERBOOK_TOKEN")
-    if not token:
-        raise RepeaterBookUnavailable(TOKEN_HELP)
-    ua = setting("REPEATERBOOK_USER_AGENT")
-    if "@" not in ua:
-        raise RepeaterBookUnavailable("REPEATERBOOK_USER_AGENT is unset or lacks a contact email (RepeaterBook API rule)")
-    drops, kept, total = Counter(), [], 0
-    unknown, missing = Counter(), Counter()
-    for is_gmrs in ((False, True) if gmrs else (False,)):
-        for sid in states:
-            data = fetch_state(sid, token, ua, CACHE, use_cache, is_gmrs)
-            for raw in data.get("results", []):
-                total += 1
-                row = Row(raw)
-                for k in row.by:
-                    if k not in KNOWN_SLUGS:
-                        unknown[k] += 1
-                for name in REQUIRED:
-                    if row.get(name) in (None, ""):
-                        missing[name] += 1
-                e, why = normalize(raw, lat, lon, is_gmrs)
-                if e is None:
-                    drops[why] += 1
-                elif e["distance_mi"] > radius:
-                    drops["outside_radius"] += 1
-                else:
-                    kept.append(e)
-    if unknown:
-        print(f"repeaterbook: unknown keys (ignored): {dict(unknown)}", file=sys.stderr)
-    if missing:
-        print(f"repeaterbook: records missing required keys: {dict(missing)}", file=sys.stderr)
-    kept.sort(key=lambda e: e["distance_mi"])
-    return kept, {"total": total, "dropped": dict(drops)}
+def load(home):
+    """-> (records of every approved state, nearest first, Counter of drop reasons)."""
+    creds = None
+
+    def creds_once():
+        nonlocal creds
+        creds = creds or credentials()
+        return creds
+
+    out, drops = [], Counter()
+    for state_id in STATES:
+        for raw in state_records(state_id, creds_once):
+            r, why = record(raw, home)
+            if r is None:
+                drops[why] += 1
+                continue
+            out.append(r)
+    if not out:
+        raise RepeaterBookUnavailable("RepeaterBook: no usable record, dropped %s" % dict(drops))
+    out.sort(key=lambda r: r["distance_mi"])   # one call on one frequency at two sites: the merge keeps the first
+    return out, drops
 
 
-def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--lat", type=float, default=CENTER[0])
-    ap.add_argument("--lon", type=float, default=CENTER[1])
-    ap.add_argument("--miles", type=float, default=RADIUS_MI)
-    ap.add_argument("--out", default=os.path.join(CACHE, "repeaterbook.json"))
-    ap.add_argument("--states", default=",".join(DEFAULT_STATES), help="comma list of FIPS state ids")
-    ap.add_argument("--no-gmrs", action="store_true")
-    ap.add_argument("--no-cache", action="store_true", help="always refetch; do not reuse cached responses")
-    a = ap.parse_args()
-    try:
-        kept, rep = fetch(a.lat, a.lon, a.miles, [s.strip() for s in a.states.split(",") if s.strip()], not a.no_cache, not a.no_gmrs)
-    except RepeaterBookUnavailable as e:
-        sys.exit("error: " + str(e))
-    os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
-    with open(a.out, "w") as f:
-        json.dump(kept, f, indent=1)
-    print(f"total={rep['total']} kept={len(kept)} fm={sum('fm' in e['modes'] for e in kept)} "
-          f"dmr={sum('dmr' in e['modes'] for e in kept)} gmrs={sum(e['gmrs'] for e in kept)} dropped={rep['dropped']} -> {a.out}")
-
-
-if __name__ == "__main__":
-    main()
+def overlay(repeaters, rb, radius_mi):
+    """Collapse RepeaterBook records into `repeaters`: fills gaps, never overrides a source that outranks it.
+    The radius applies after the merge: a listing placed outside it still completes a repeater another source places inside.
+    -> (records within radius_mi, stats, merge pairs)."""
+    stats = Counter()
+    out, pairs = dedupe.collapse(list(repeaters) + rb, stats)
+    near = [r for r in out if r["distance_mi"] <= radius_mi]
+    stats["outside_radius"] = len(out) - len(near)
+    return near, stats, pairs
