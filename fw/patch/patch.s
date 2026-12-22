@@ -1976,3 +1976,25 @@ dbg_range:
     bx      lr
 
     .ltorg
+
+    .section .text.r22,"ax",%progbits
+
+@ R22  Contact options open on Select Contact. The option lists read Select, View, Edit (, Del), so OK OK on a contact
+@      puts it on the channel. The stock handlers keep their numbers: the row chosen is stored as the stock row
+@      (0 -> 2, 1 -> 0, 2 -> 1, 3 -> 3). Called at 0x0804CB00 in place of `ldrb r0, [r0, #12]; ldr r1, =0x20000b4d`.
+    .equ CONTACT_ROW,   0x20000b4d   @ the stock row the option screen acts on: 0 View, 1 Edit, 2 Select, 3 Del
+
+@ r0 = MENU_STATE -> r0 = stock row, r1 = CONTACT_ROW
+    .thumb_func
+r22_contact_row:
+    ldrb    r0, [r0, #12]           @ the row shown: 0 Select, 1 View, 2 Edit, 3 Del
+    cbz     r0, 1f
+    cmp     r0, #3
+    it      lo
+    sublo   r0, r0, #1
+    b       2f
+1:  movs    r0, #2
+2:  ldr     r1, =CONTACT_ROW
+    bx      lr
+
+    .ltorg

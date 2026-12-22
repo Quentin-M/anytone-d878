@@ -1,9 +1,10 @@
 {
  "stock_sha256": "8f840cfcfc1bb9acab65429ced211481eeb80079725ec46cf225afce071afeeb",
- "patched_sha256": "f584cc303254e21a1fdc123fc0ff6eaaab08950d0328aa61e898d4109d5fc476",
+ "patched_sha256": "0503fc8df687e4601cf47afe7afc7d468dbbf2d5e6e9817b5c0b3e920cde49dd",
  "length": 931392,
  "base": "0x08004000",
  "functions": {
+  "r22_contact_row": "0x08006C48",
   "r19_lower_area": "0x08015734",
   "digi_send_allowed": "0x08042C58",
   "hotkey_ready": "0x08042C8E",
@@ -171,6 +172,13 @@
    "old_sha256": "4b05fd531bc0ccfd9c9e9a15554b6b09af2c70663b7d1898036ac79ee1e21847"
   },
   {
+   "at": "0x08006C48",
+   "what": "patch code .text.r22",
+   "new": "007b18b1032838bf401e00e002200149704700004d0b0020",
+   "length": 24,
+   "old_sha256": "d6c209dc29f562966cd3bb8cefc94d09d6c49884f7a9a9fd9093ec00eac92dd9"
+  },
+  {
    "at": "0x080A5E70",
    "what": "patch code override key settings page: 21 rows (EN)",
    "new": "d863090815010000",
@@ -189,6 +197,40 @@
    "what": "patch code override menu node 35 handler",
    "new": "554b0908",
    "old": "d30e0508"
+  },
+  {
+   "at": "0x080A2BA0",
+   "what": "patch code override contact options: Select first (EN)",
+   "new": "c8340e08f4340e08d8340e08bc340e08",
+   "length": 16,
+   "old_sha256": "e5e954acebb578b8ce7f3550f7ef4ec7b756abd28a7eba69489a12f467f264f1"
+  },
+  {
+   "at": "0x080A2BB0",
+   "what": "patch code override contact options: Select first (CN)",
+   "new": "9c4a0e08804a0e08684a0e08a84a0e08",
+   "length": 16,
+   "old_sha256": "adc2f24ad7e9cef25146bef81482e7d0fe10c9237aee14802f277a692562d608"
+  },
+  {
+   "at": "0x080A2BD0",
+   "what": "patch code override contact options without Del: Select first (EN)",
+   "new": "c8340e08f4340e08d8340e08",
+   "length": 12,
+   "old_sha256": "d12031b452cb69a018a57fe616bb271375c7449ce603f1fe9c93396c89dd3503"
+  },
+  {
+   "at": "0x080A2BDC",
+   "what": "patch code override contact options without Del: Select first (CN)",
+   "new": "9c4a0e08804a0e08684a0e08",
+   "length": 12,
+   "old_sha256": "438ceb1eb5321f402cbad11516a4543d2eb418ebae6f80169104710883ae5111"
+  },
+  {
+   "at": "0x0804CB00",
+   "what": "patch code override contact options: the stock row number",
+   "new": "baf7a2f8",
+   "old": "007b5f49"
   },
   {
    "at": "0x0804D15C",

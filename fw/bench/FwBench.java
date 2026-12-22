@@ -841,6 +841,41 @@ public class FwBench extends GhidraScript {
         }, r -> r.idle(4));
     }
 
+    String items(Radio r) { long t = r.w(0x20000b24L); int n = (int) Math.min(r.w(0x20000afcL), 12); StringBuilder sb = new StringBuilder(); for (int i = 0; i < n; i++) sb.append(i == r.w(0x20000ad4L) ? "[" : "").append(cstr(r, r.w(t + 4L * i))).append(i == r.w(0x20000ad4L) ? "]" : "").append(" | "); return sb.toString(); }
+    String where(Radio r) { return String.format("screen=%x depth=%d node=%d f2c=%d f30=%d f34=%d f38=%d type=%d :: %s", r.b(SCREEN), r.b(0x20000b30L), r.b(0x20000b20L), r.w(0x20007f2cL), r.w(0x20007f30L), r.w(0x20007f34L), r.w(0x20007f38L), r.b(0x20000b00L), items(r)); }
+    /** R22: Exit in standby, OK on a contact: the options open on Select Contact, so OK OK puts the contact on the channel.
+     *  Every other option still opens its stock screen. Contact byte 0 = 1 gets the three options without Del. */
+    void t_r22() throws Exception {
+        for (int kind : new int[]{0, 1}) {
+            World w = both();
+            final String tag = kind == 0 ? "4 options: " : "3 options: ";
+            w.run(r -> {
+                r.spi.get(0x2680000L)[0] = (byte) kind; r.spi.put(0x2600000L, new byte[4]); r.spi.put(0x2620000L, new byte[4]); r.w(0x20000aa4L, 1);   // one contact: list row 0 is contact 0
+                Runnable open = () -> { try { for (int i = 0; i < 6 && r.b(SCREEN) != 0; i++) { r.key(0xe); r.idle(0.1); } r.wake(); r.idle(0.1); r.key(0xe); r.idle(0.2); r.key(0xd); r.idle(0.2); } catch (Exception e) { throw new RuntimeException(e); } };
+                open.run();
+                List<String> rows = new ArrayList<>(); long t = r.w(0x20000b24L); for (int i = 0; i < r.w(0x20000afcL); i++) rows.add(cstr(r, r.w(t + 4L * i)));
+                List<String> want = kind == 0 ? List.of("Select Contact", "View Contact", "Edit Contact", "Del Contact") : List.of("Select Contact", "View Contact", "Edit Contact");
+                check(tag + "the options read " + rows + ", cursor on row " + r.w(0x20000ad4L), rows.equals(want) && r.w(0x20000ad4L) == 0);
+                java.util.function.BooleanSupplier selected = () -> { byte[] id = new byte[4]; for (int i = 0; i < 4; i++) id[i] = (byte) r.b(0x20007b0fL + i); return Arrays.equals(id, bcd(r.cfg.peer)); };
+                r.mem(0x20007aecL, new byte[100]);
+                r.key(0xd); r.idle(0.5);
+                check(tag + "OK on the first row puts the contact on the channel (" + where(r) + ")", selected.getAsBoolean());
+                int lang = r.b(0x20008139L);
+                for (String label : rows) {
+                    open.run();
+                    for (int i = 0; i < 4 && !cstr(r, r.w(r.w(0x20000b24L) + 4L * r.w(0x20000ad4L))).equals(label); i++) { r.key(0x10); r.idle(0.05); }
+                    r.mem(0x20007aecL, new byte[100]);
+                    r.key(0xd); r.idle(0.3);
+                    boolean ok = label.startsWith("Select") ? selected.getAsBoolean()
+                               : label.startsWith("View") ? !selected.getAsBoolean() && r.b(0x20000b30L) == 5 && r.b(0x20000b00L) == (kind == 0 ? 14 : 13)
+                               : label.startsWith("Edit") ? r.w(0x20000b24L) == r.w(0x080a2e00L + 8L * lang)
+                               : r.w(0x20000b24L) == r.w(0x080a2e20L + 8L * lang);
+                    check(tag + label + " opens its stock screen (" + where(r) + ")", ok);
+                }
+            }, r -> r.idle(2));
+        }
+    }
+
     /** R14: numeric quick jump in menus: highlight only, typed number shown top-left, Select opens. */
     String jumpText(Radio r) { StringBuilder sb = new StringBuilder(); for (int i = 0; i < 8; i++) { int c = r.b(0x20008236L + i); if (c == 0) break; sb.append((char) c); } return sb.toString(); }
     void t_r14() throws Exception {

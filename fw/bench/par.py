@@ -14,13 +14,13 @@ SUITES = {
     "all": """sms calltip pf2 gps mix mixdigital formats noconfirm long stranger ptt pttsend voice strict_voice harsh_voice beaconvoice harsh_beaconvoice
               sweep race delivery retry busy cross monitor digimon silent hop dualsend0 dualsend1 dualsend2 dualsend3 dualrecv0 dualrecv1 dualrecv2 dualrecv3
               cutsms cutgps cuttip cutvoice beaconwait chip deaf msgsub dark soak1 soak2 soak3 soak4 wild1 wild2 wild3 wild4
-              usbpeek usbrefuse usbpoke usbcall usbtx usbpass usbfuzz r13 r13keys r14 r15 r16 r17 r18 r19""".split(),
+              usbpeek usbrefuse usbpoke usbcall usbtx usbpass usbfuzz r13 r13keys r14 r15 r16 r17 r18 r19 r22""".split(),
     "real": """real_sms real_calltip real_pf2 real_gps real_mix real_mixdigital real_formats real_noconfirm real_long real_stranger real_ptt real_pttsend real_voice
                real_strict_voice real_harsh_voice real_beaconvoice real_harsh_beaconvoice real_sweep real_race real_delivery real_retry real_busy real_cross real_monitor
                real_digimon real_notone real_keys real_subptt real_mainswitch real_dualsend0 real_dualsend1 real_dualsend2 real_dualsend3 real_beaconwait real_soak1 real_soak3 real_wild1 real_wild2""".split(),
     "slow": """slow_sms slow_calltip slow_pf2 slow_gps slow_mix slow_mixdigital slow_ptt slow_pttsend slow_voice slow_race slow_delivery slow_cross slow_dualsend1 slow_dualrecv1
                slow_soak1 slow_soak3 slow_wild1 real_slow_mix real_slow_voice real_slow_pttsend real_slow_soak1""".split(),
-    "red": "sms calltip pf2 mix busy pttsend usbpeek usbrefuse usbpoke usbcall usbtx usbfuzz r13 r13keys r14 r15 r16 r17 r18 r19".split(),
+    "red": "sms calltip pf2 mix busy pttsend usbpeek usbrefuse usbpoke usbcall usbtx usbfuzz r13 r13keys r14 r15 r16 r17 r18 r19 r22".split(),
     "same": "msgsub dark usbpass".split(),
     "sameref": "msgsubref darkref usbpass".split(),
 }

@@ -64,12 +64,21 @@ REDIRECT = {                                        # new function: (stock funct
 RX_HANDLER = (0x0808B290, 0x0808B980)
 
 # Verified stock data replaced in place: (address, expected stock bytes, new parts, what). A part is a symbol name
-# (4-byte pointer, Thumb bit kept for functions), an int (u32) or bytes. Rows are named "patch code ..." so the
+# (4-byte pointer, Thumb bit kept for functions), an int (u32), bytes or ("bl", symbol): a call in stock code. Rows are named "patch code ..." so the
 # table jobs tolerate lengths other than 4.
 DATA_OVERRIDE = [
     (0x080A5E70, bytes.fromhex("445e0a080b010000"), ["r13_labels_en", 0x115], "key settings page: 21 rows (EN)"),
     (0x080A5E78, bytes.fromhex("185e0a080b010000"), ["r13_labels_cn", 0x115], "key settings page: 21 rows (CN)"),
     (0x080AEB40, bytes.fromhex("d30e0508"), ["r13_menu_show"], "menu node 35 handler"),
+    (0x080A2BA0, bytes.fromhex("f4340e08d8340e08c8340e08bc340e08"), [0x080E34C8, 0x080E34F4, 0x080E34D8, 0x080E34BC],
+     "contact options: Select first (EN)"),
+    (0x080A2BB0, bytes.fromhex("804a0e08684a0e089c4a0e08a84a0e08"), [0x080E4A9C, 0x080E4A80, 0x080E4A68, 0x080E4AA8],
+     "contact options: Select first (CN)"),
+    (0x080A2BD0, bytes.fromhex("f4340e08d8340e08c8340e08"), [0x080E34C8, 0x080E34F4, 0x080E34D8],
+     "contact options without Del: Select first (EN)"),
+    (0x080A2BDC, bytes.fromhex("804a0e08684a0e089c4a0e08"), [0x080E4A9C, 0x080E4A80, 0x080E4A68],
+     "contact options without Del: Select first (CN)"),
+    (0x0804CB00, bytes.fromhex("007b5f49"), [("bl", "r22_contact_row")], "contact options: the stock row number"),
 ]
 
 
@@ -174,9 +183,10 @@ def main(stock, obj, out, table):
             assert rtype in (10, 30), (sec["name"], hex(off), rtype, syms[symi][0])
             sec["data"][off:off + 4] = bl(sec["at"] + off, sym_addr(symi), rtype == 10)
 
+    called = REDIRECT.keys() | {p[1] for _, _, parts, _ in DATA_OVERRIDE for p in parts if isinstance(p, tuple)}
     here = {}
     for name, val, info, shndx in syms:
-        if shndx in base_by_idx and name in REDIRECT:
+        if shndx in base_by_idx and name in called:
             here[name] = base_by_idx[shndx] + (val & ~1)
 
     rows = []
@@ -192,8 +202,10 @@ def main(stock, obj, out, table):
         put(sec["at"], sec["data"], "patch code" if i == 0 else f"patch code {sec['name']}")
     by_name = {n: i for i, (n, v, inf, sh) in enumerate(syms) if sh in base_by_idx}
     for at, old, parts, what in DATA_OVERRIDE:
-        new = b"".join(struct.pack("<I", sym_ptr(by_name[p])) if isinstance(p, str) else
-                       struct.pack("<I", p) if isinstance(p, int) else p for p in parts)
+        new = b""
+        for p in parts:
+            new += (struct.pack("<I", sym_ptr(by_name[p])) if isinstance(p, str) else struct.pack("<I", p) if isinstance(p, int) else
+                    bl(at + len(new), here[p[1]]) if isinstance(p, tuple) else p)
         assert bytes(img[at - BASE:at - BASE + len(old)]) == old, f"{at:#x}: stock bytes differ"
         assert len(new) == len(old), (hex(at), what)
         put(at, new, f"patch code override {what}")

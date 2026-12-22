@@ -25,7 +25,7 @@ Do the steps in order. Stop and report when a check fails; never adjust a test t
 | Step | Do | Check |
 |---|---|---|
 | 1 | `./setup.sh <vendor zip>`, 5 minutes | `firmware/fw400.bin: OK`, about 3130 functions |
-| 2 | `sh patch/build.sh` | `90 changes`, patched sha256 `f584cc303254e21a1fdc123fc0ff6eaaab08950d0328aa61e898d4109d5fc476`, `suspicious: 0` |
+| 2 | `sh patch/build.sh` | `96 changes`, patched sha256 `0503fc8df687e4601cf47afe7afc7d468dbbf2d5e6e9817b5c0b3e920cde49dd`, `suspicious: 0` |
 | 3 | `bench/par.py stock red`, then `bench/par.py stock sameref` | `red` fails: this is what the patch adds. `sameref` passes: this is what stock does by itself |
 | 4 | `bench/par.py work/fw400_patched.bin all`, then the same with `slow` (the baseband chip needs 100 ms per mode change) and `same` | `fail=0` |
 | 5 | `bench/par.py work/fw400_patched.bin real` (needs `work/settings.bin`) | `fail=0` |
@@ -94,6 +94,7 @@ channel type first and jumps to the stock function for any type other than A+D T
 | `r18_roam_filter` | `0x0809AA5C` | R18, R21: Exit, a knob turn or a held Up/Down stops a running roam through the stock cancel path; Exit or a knob turn cancels a Digi call or message that is going out; every other key goes to the R13 filter. |
 | `r13_scan` | `0x08095840` | R13: the keypad task; posts a held-back digit at the release. |
 | `r13_key_post` | `0x08095800` | R13: holds a digit back at the press when it has a long function. |
+| `r22_contact_row` | `0x08006C48` | R22: the contact options read Select, View, Edit, Del, so OK OK on a contact puts it on the channel; the row chosen is stored as the stock row (0 → 2, 1 → 0, 2 → 1) for the stock handlers. The option lists themselves are reordered in place. |
 | `debug_step` | `0x080967E8` | The USB task's call to the PC link step. A packet with `D0`, `D1` or `D2` first and `'d'` second is a debug request (below); every other packet goes to the stock step. |
 
 `rx_route` also acts on D-Digital and D+A TX D, so those channels receive Digi SMS with APRS RX on too.
@@ -143,7 +144,7 @@ and has no timeout. Every key can transmit (PTT, PF2, a send screen), so `tools/
 
 ## Change table
 
-Code blocks: 23 changes: `0x08042C58` (680 bytes), `0x080965F4` (500 bytes), `0x08097190` (100 bytes), `0x080963D8` (538 bytes), `0x08094ABC` (324 bytes), `0x08095800` (252 bytes), `0x0809AA5C` (116 bytes), `0x08096304` (168 bytes), `0x08006B78` (208 bytes), `0x08096BD4` (66 bytes), `0x0809AAD4` (152 bytes), `0x08097574` (276 bytes), `0x08015718` (296 bytes), `0x0809BAB8` (84 bytes), `0x08096A30` (156 bytes), `0x08096234` (76 bytes), `0x0805AC44` (68 bytes), `0x08097418` (200 bytes), `0x0809AB6C` (84 bytes), `0x080967E8` (368 bytes), `0x080A5E70` (8 bytes), `0x080A5E78` (8 bytes), `0x080AEB40` (4 bytes). Redirected calls, 67 of them, from `patch/table.json`:
+Code blocks: 29 changes: `0x08042C58` (680 bytes), `0x080965F4` (500 bytes), `0x08097190` (100 bytes), `0x080963D8` (538 bytes), `0x08094ABC` (324 bytes), `0x08095800` (252 bytes), `0x0809AA5C` (116 bytes), `0x08096304` (168 bytes), `0x08006B78` (208 bytes), `0x08096BD4` (66 bytes), `0x0809AAD4` (152 bytes), `0x08097574` (276 bytes), `0x08015718` (296 bytes), `0x0809BAB8` (84 bytes), `0x08096A30` (156 bytes), `0x08096234` (76 bytes), `0x0805AC44` (68 bytes), `0x08097418` (200 bytes), `0x0809AB6C` (84 bytes), `0x080967E8` (368 bytes), `0x08006C48` (24 bytes), `0x080A5E70` (8 bytes), `0x080A5E78` (8 bytes), `0x080AEB40` (4 bytes), `0x080A2BA0` (16 bytes), `0x080A2BB0` (16 bytes), `0x080A2BD0` (12 bytes), `0x080A2BDC` (12 bytes), `0x0804CB00` (4 bytes). Redirected calls, 67 of them, from `patch/table.json`:
 
 | At | New target | Was | Old bytes | New bytes |
 |---|---|---|---|---|
