@@ -449,7 +449,7 @@
       3136,
       93,
       3100,
-      9
+      98003
     ],
     "regional": [
       3134,
@@ -483,12 +483,17 @@
         "id": 9990
       },
       {
-        "name": "BM SMS CFG",
+        "name": "BM SMSC",
         "id": 262995
+      },
+      {
+        "name": "BM GPS/WX",
+        "id": 262993
       }
     ],
     "bm_names": {
       "9": "Local 9",
+      "98003": "Reddit",
       "91": "Worldwide",
       "93": "N.America",
       "3100": "USA",
@@ -558,6 +563,7 @@
       "group:208",
       "aprs_contact",
       "private:262995",
+      "private:262993",
       "rest"
     ]
   },

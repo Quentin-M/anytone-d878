@@ -33,7 +33,7 @@ class BrandMeister(unittest.TestCase):
     def test_curated_names(self):
         c = contacts([])
         want = {31360: "BM TriState", 3134: "BM NJ", 3136: "BM NY", 93: "BM N.America", 3100: "BM USA", 460: "BM China",
-                46010: "BM Beijing", 46021: "BM Shanghai", 454: "BM HongKong", 208: "BM France", 9: "BM Local 9",
+                46010: "BM Beijing", 46021: "BM Shanghai", 454: "BM HongKong", 208: "BM France", 98003: "BM Reddit",
                 4000: "BM Disconnect"}
         for tg, name in want.items():
             self.assertEqual(c[(tg, "Group Call")], name)
@@ -42,7 +42,7 @@ class BrandMeister(unittest.TestCase):
     def test_private_contacts_keep_their_names(self):
         c = contacts([])
         self.assertEqual({v for (i, t), v in c.items() if t == "Private Call"},
-                         {"BM Parrot", "BM APRS", "BM SMS CFG", "Q&A-B"})
+                         {"BM Parrot", "BM APRS", "BM SMSC", "BM GPS/WX", "Q&A-B"})
 
     def test_unnamed_talkgroup_static_on_one_repeater_gets_the_repeater_name(self):
         wk2m = bm_rec("WK2M", 447.225, "Jersey City", [(313439, 1)])
@@ -147,8 +147,8 @@ class ListOrder(unittest.TestCase):
 
     def test_order_follows_config_rules(self):
         names = [n for _, _, n in self.listing()]
-        head = ["Q&A-B", "BM Disconnect", "BM Parrot", "BM TriState", "BM NJ", "BM NY", "BM N.America", "BM USA", "BM Local 9",
-                "BM China", "BM Beijing", "BM Shanghai", "BM HongKong", "BM France", "BM APRS", "BM SMS CFG"]
+        head = ["Q&A-B", "BM Disconnect", "BM Parrot", "BM TriState", "BM NJ", "BM NY", "BM N.America", "BM USA", "BM Reddit",
+                "BM China", "BM Beijing", "BM Shanghai", "BM HongKong", "BM France", "BM APRS", "BM SMSC", "BM GPS/WX"]
         self.assertEqual(names[:len(head)], head)
         rest = names[len(head):]
         self.assertEqual(rest, sorted(rest), "everything else is sorted by name")
@@ -168,9 +168,9 @@ class ListOrder(unittest.TestCase):
 
     def test_rules_are_validated_and_leftovers_are_kept(self):
         tgs = mc.plan(CFG, [], "A")[1]
-        tgs.list_order = ["group:9", "rest"]
-        self.assertEqual(tgs.listing()[0][:2], (9, "Group Call"))
-        tgs.list_order = ["group:9"]
+        tgs.list_order = ["group:208", "rest"]
+        self.assertEqual(tgs.listing()[0][:2], (208, "Group Call"))
+        tgs.list_order = ["group:208"]
         self.assertEqual(len(tgs.listing()), len(tgs.entries), "unlisted entries follow, sorted by name")
         tgs.list_order = ["bogus"]
         with self.assertRaises(ValueError):
