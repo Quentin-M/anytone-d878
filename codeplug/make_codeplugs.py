@@ -665,9 +665,10 @@ def write_all(p, tgs, radio_settings, radio_ids, friends, d):
     srows = []
     for z in p.zone_order:
         m = [key(c) for c in p.zones[z][:zcfg()["scan_list_cap"]]]
-        srows.append([z, "|".join(k[0] for k in m), "|".join(k[1] for k in m), "|".join(k[2] for k in m)])
+        srows.append([z, "|".join(k[0] for k in m), "|".join(k[1] for k in m), "|".join(k[2] for k in m),
+                      zcfg()["scan_revert_channel"]])
     write_csv(os.path.join(d, "scanlists.csv"),
-              ["Scan List Name", "Member", "Member RX Frequency", "Member TX Frequency"], srows)
+              ["Scan List Name", "Member", "Member RX Frequency", "Member TX Frequency", "Revert Channel"], srows)
 
     trows = [[i, tg, name, ct, "None"] for i, (tg, ct, name) in enumerate(tgs.listing(), 1)]
     write_csv(os.path.join(d, "talkgroups.csv"), ["No.", "Radio ID", "Name", "Call Type", "Call Alert"], trows)

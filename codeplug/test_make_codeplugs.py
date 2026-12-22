@@ -407,6 +407,15 @@ class MakeCodeplugs(unittest.TestCase):
             self.assertEqual([l for l in fields if l.startswith("field sms ")], ["field sms %d = %s" % (i, t) for i, t in enumerate(sms, 1)])
             self.assertTrue(any(l.startswith("field channel Q&A Mix@151.94000/151.94000 = type 2 ") and "contact Q&A-%s(" % other in l for l in fields))
 
+    def test_scan_stop_stays_on_the_active_channel(self):
+        for radio in ("A", "B"):
+            scans = rows(self.d(radio, "scanlists.csv"))
+            self.assertTrue(scans)
+            self.assertEqual({s["Revert Channel"] for s in scans}, {"Last Called"})
+            fields = [l for l in open(self.d(radio, "fields.txt")).read().splitlines() if l.startswith("field scanlist ")]
+            self.assertEqual(len(fields), len(scans))
+            self.assertTrue(all(", revert Last Called," in l for l in fields), fields[:2])
+
     def test_talkgroup_lists_hold_the_other_radio_once_and_follow_the_order(self):
         for radio, own, other in (("A", "A", "B"), ("B", "B", "A")):
             tg = rows(self.d(radio, "talkgroups.csv"))

@@ -60,6 +60,7 @@ Both radios share everything except `radios.A|B`.
 | `zones.sorted_by_distance` | zones sorted nearest first (ties by frequency); their scan lists are the nearest `scan_list_cap` |
 | `zones.exclude_roaming` | zones whose channels get Exclude Roaming on |
 | `zones.max_channels`, `zones.scan_list_cap` | radio limits per zone and per scan list |
+| `zones.scan_revert_channel` | channel the radio lands on when a scan stops: `Last Called` stays on the channel that was last active, `Selected` goes back to the zone's channel (also `Selected + TalkBack`, `Last Used`) |
 | `zones.block` | channel number blocks: `first_no`, `min_size`, `growth`, `max_no`; a zone's block is `max(min_size, roundup(growth x count, min_size))` |
 | `zones.default_channel` | channel that A and B select when a zone opens, by callsign and rx (default: the zone's first channel) |
 | `zones.startup` | startup zone and channel for A and B, and the fallback B when the APRS repeater is missing |

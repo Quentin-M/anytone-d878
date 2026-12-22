@@ -54,6 +54,7 @@
     ],
     "max_channels": 250,
     "scan_list_cap": 50,
+    "scan_revert_channel": "Last Called",
     "block": {
       "first_no": 100,
       "min_size": 100,
