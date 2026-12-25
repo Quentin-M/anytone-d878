@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Tests for fetch_repeaterbook.py against a local HTTP server: requests, cache, refusals, record parsing, overlay."""
-import http.server, json, os, subprocess, sys, tempfile, threading, time, unittest, urllib.parse
+"""Tests for fetch_repeaterbook.py against a local HTTP server: requests, in-memory cache, expiry, refusals, record parsing, overlay."""
+import http.server, json, os, stat, subprocess, sys, tempfile, threading, unittest, urllib.parse
 from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import fetch_repeaterbook as rb
+import rb_keeper
 import repeater_model
 
 TOKEN = "rbuapp_test"
@@ -57,8 +58,9 @@ class Api:
 
         self.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
         self.url = "http://127.0.0.1:%d/api/export.php" % self.server.server_port
-        self.tmp = tempfile.TemporaryDirectory()
-        self.cache = os.path.join(self.tmp.name, "repeaterbook")
+        self.tmp = tempfile.TemporaryDirectory(dir="/tmp")   # a Unix socket path must stay short
+        self.keepers = os.path.join(self.tmp.name, "keepers")
+        self.disk_cache = os.path.join(self.tmp.name, "repeaterbook")
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
 
     def close(self):
@@ -68,8 +70,9 @@ class Api:
 
     def make_codeplugs(self, *args, token=TOKEN):
         """Run the whole generator in its own process against this server."""
-        code = ("import sys; sys.path.insert(0, %r); import fetch_repeaterbook as rb; rb.API, rb.CACHE_DIR, rb.PAUSE_S = %r, %r, 0; "
-                "import make_codeplugs; make_codeplugs.main(sys.argv[1:])" % (HERE, self.url, self.cache))
+        code = ("import sys; sys.path.insert(0, %r); import fetch_repeaterbook as rb, rb_keeper; rb.API, rb.DISK_CACHE, rb.PAUSE_S = %r, %r, 0; "
+                "rb_keeper.DIR, rb_keeper.POLL_S = %r, 0.1; import make_codeplugs; make_codeplugs.main(sys.argv[1:])"
+                % (HERE, self.url, self.disk_cache, self.keepers))
         env = {**os.environ, "REPEATERBOOK_TOKEN": token, "REPEATERBOOK_EMAIL": "op@example.org"}
         return subprocess.run([sys.executable, "-c", code, *args], capture_output=True, text=True, env=env)
 
@@ -80,7 +83,8 @@ class WithApi(unittest.TestCase):
         self.addCleanup(self.api.close)
         self.env = {"REPEATERBOOK_TOKEN": TOKEN, "REPEATERBOOK_EMAIL": "op@example.org"}
         self.slept = []
-        for p in (mock.patch.multiple(rb, API=self.api.url, CACHE_DIR=self.api.cache, PAUSE_S=0),
+        for p in (mock.patch.multiple(rb, API=self.api.url, DISK_CACHE=self.api.disk_cache, PAUSE_S=0),
+                  mock.patch.multiple(rb_keeper, DIR=self.api.keepers, POLL_S=0.1),
                   mock.patch.object(rb.time, "sleep", self.slept.append),
                   mock.patch.dict(os.environ, self.env), mock.patch.object(repeater_model, "load_dotenv", lambda: {})):
             p.start()
@@ -104,17 +108,60 @@ class Requests(WithApi):
         self.assertEqual({r["callsign"] for r in recs}, {"KC2GOW", "", "KC2OUR", "W2QW", "N2SIMP", "N2SPLIT", "N2TONE", "W1FAR", "W3FAR"})
         self.assertEqual(dict(drops), {})
 
-    def test_cache_serves_a_second_load_without_credentials_and_expires_after_24_h(self):
+    def held(self):
+        return sorted(os.listdir(self.api.keepers)) if os.path.isdir(self.api.keepers) else []
+
+    def wait_until_nothing_is_held(self):
+        for _ in range(100):
+            if not self.held():
+                return
+            threading.Event().wait(0.1)   # time.sleep is patched out
+        self.fail("still held: %s" % self.held())
+
+    def test_cache_serves_a_second_load_without_credentials(self):
         first, _ = rb.load(HOME)
         with mock.patch.dict(os.environ, {"REPEATERBOOK_TOKEN": ""}):
             self.assertEqual(rb.load(HOME)[0], first)
-        self.assertEqual((len(self.api.requests), rb.purge()), (4, 0))
-        old = time.time() - 24 * 3600 - 1
-        os.utime(os.path.join(self.api.cache, "state-34.json"), (old, old))
-        self.assertEqual(rb.purge(), 1)
-        self.assertEqual(sorted(os.listdir(self.api.cache)), ["state-09.json", "state-36.json", "state-42.json"])
+        self.assertEqual(len(self.api.requests), 4)
+
+    def test_cache_outlives_the_process_that_fetched_and_holds_no_file(self):
+        code = ("import sys; sys.path.insert(0, %r); import fetch_repeaterbook as rb, rb_keeper; rb.API, rb.DISK_CACHE, rb.PAUSE_S = %r, %r, 0; "
+                "rb_keeper.DIR, rb_keeper.POLL_S = %r, 0.1; rb.load(%r)" % (HERE, self.api.url, self.api.disk_cache, self.api.keepers, HOME))
+        subprocess.run([sys.executable, "-c", code], check=True, timeout=30)
+        self.assertEqual(len(rb.load(HOME)[0]), 9)
+        self.assertEqual(len(self.api.requests), 4)
+        self.assertEqual(self.held(), ["state-09", "state-34", "state-36", "state-42"])
+        self.assertTrue(all(stat.S_ISSOCK(os.stat(os.path.join(self.api.keepers, n)).st_mode) for n in self.held()))
+        self.assertFalse(os.path.exists(self.api.disk_cache))
+
+    def test_responses_expire_while_the_tool_is_idle(self):
+        with mock.patch.object(rb_keeper, "TTL_S", 1):
+            rb.load(HOME)
+            self.wait_until_nothing_is_held()
+            rb.load(HOME)
+        self.assertEqual(len(self.api.requests), 8)
+
+    def test_removing_the_socket_ends_its_keeper(self):
         rb.load(HOME)
-        self.assertEqual([q["state_id"] for q, _ in self.api.requests[4:]], ["34"])
+        keeper = rb_keeper.KEEPERS[-1]
+        self.assertIsNone(keeper.poll())
+        os.unlink(os.path.join(self.api.keepers, "state-42"))
+        self.assertEqual(keeper.wait(timeout=5), 0)
+        rb.load(HOME)
+        self.assertEqual(len(self.api.requests), 5)
+
+    def test_nothing_is_cached_in_a_directory_others_can_open(self):
+        os.mkdir(self.api.keepers)
+        os.chmod(self.api.keepers, 0o777)
+        rb.load(HOME)
+        self.assertEqual(len(rb.load(HOME)[0]), 9)
+        self.assertEqual((len(self.api.requests), self.held()), (8, []))
+
+    def test_responses_left_on_disk_are_deleted(self):
+        os.makedirs(self.api.disk_cache)
+        open(os.path.join(self.api.disk_cache, "state-34.json"), "w").close()
+        rb.purge()
+        self.assertFalse(os.path.exists(self.api.disk_cache))
 
     def test_one_call_on_one_frequency_at_two_sites_keeps_the_nearest(self):
         sites = [raw("N2ACF", 446.125, 441.125, "Glen Spey", 41.479, -74.813, PL="114.8"), raw("N2ACF", 446.125, 441.125, "Putnam Valley", 41.342, -73.849, PL="118.8")]
@@ -153,7 +200,7 @@ class Requests(WithApi):
                 before = len(self.api.requests)
                 self.assertIn(want, self.refused((status, headers, body)))
                 self.assertEqual(len(self.api.requests), before + 1)
-                self.assertFalse(os.path.exists(self.api.cache))
+                self.assertEqual(self.held(), [])
 
     def test_oversized_response_is_refused(self):
         with mock.patch.object(rb, "MAX_BYTES", 10):

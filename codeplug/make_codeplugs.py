@@ -8,7 +8,7 @@ Writes personal/out/{A,B}/ (CSVs, settings.json, codeplug.atd, summary.txt) and 
 Both radios are identical except the per-radio identity fields in plan() (see RADIO_DIFF in the tests).
 --fetch runs fetch_all.py first (fetch + merge into repeaters.json) and refreshes the radioid.net user database.
 Then: dedupe, optional claude clarification of gaps (cached, --no-llm skips), build A and B, dryrun, audit.
-RepeaterBook (fetch_repeaterbook.py: API, raw responses cached 24 h) fills the FM zone and missing DMR color codes; a failed
+RepeaterBook (fetch_repeaterbook.py: API, raw responses kept in memory under 24 h) fills the FM zone and missing DMR color codes; a failed
 fetch stops the run. --no-repeaterbook builds without it.
 --write programs one radio after a good build (radio_write.py: backup, write, restart wait, read back, compare).
 """

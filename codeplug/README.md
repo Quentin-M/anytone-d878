@@ -20,8 +20,13 @@ RepeaterBook fills the FM zone and missing color codes. Set it up once:
    https://www.repeaterbook.com/user/api_apps.php (the token is shown once).
 2. Put `REPEATERBOOK_TOKEN=rbuapp_...` and `REPEATERBOOK_EMAIL=<your email>` in `.env` at the repository root.
 
-A build asks for NJ, NY, CT and PA, the states the app is approved for, in four requests. Raw responses stay in
-`personal/cache/repeaterbook/` for 24 hours, so more builds that day make no request; the first run after that deletes them.
+A build asks for NJ, NY, CT and PA, the states the app is approved for, in four requests.
+
+RepeaterBook's approval requires two things: cache the raw responses for up to 24 hours, then delete them. A file
+cannot promise the second on its own, because it stays until something removes it. So the responses are never written
+to disk. Each one is held in the memory of a small background process (`codeplug/rb_keeper.py`), which later builds
+read from and which exits within 24 hours of the request. A reboot or `pkill -f rb_keeper.py` ends it sooner.
+
 A refused or failed request stops the build before any radio is touched. Data courtesy of RepeaterBook.com.
 
 ## Flags

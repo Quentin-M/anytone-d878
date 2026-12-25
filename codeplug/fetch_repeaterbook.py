@@ -5,15 +5,15 @@ Rules: https://www.repeaterbook.com/wiki/doku.php?id=api, and the approval of th
     export agreement in their account first.
   - The User-Agent is `anytone-codeplug/<version>` plus the project URL and the user's contact email.
   - Only NJ, NY, CT and PA, for programming one's own radios by hand.
-  - Raw responses live in personal/cache/repeaterbook/ for at most 24 hours. `purge` deletes the expired ones at the
-    start of every make_codeplugs.py run. Records go straight into the build and never into repeaters.json.
+  - Raw responses are cached for up to 24 hours, then deleted. rb_keeper.py holds them in memory to meet both.
+    Records go straight into the build and never into repeaters.json.
 
 Settings (environment, then the repo-root .env; the token is never printed): REPEATERBOOK_TOKEN, REPEATERBOOK_EMAIL.
 The response is untrusted: size, record count and field lengths are bounded and every value is validated.
 """
-import http.client, json, os, re, time, urllib.error, urllib.parse, urllib.request
+import http.client, json, os, re, shutil, sys, time, urllib.error, urllib.parse, urllib.request
 from collections import Counter
-import dedupe
+import dedupe, rb_keeper
 from repeater_model import CACHE, in_band, miles, setting
 
 API = "https://www.repeaterbook.com/api/export.php"
@@ -22,8 +22,7 @@ ATTRIBUTION = "Data courtesy of RepeaterBook.com. https://www.repeaterbook.com"
 APP = "anytone-codeplug/0.2 (+https://github.com/Quentin-M/anytone-d878; %s)"
 STATES = {"09": "CT", "34": "NJ", "36": "NY", "42": "PA"}   # FIPS ids the approval covers
 SOURCE = "repeaterbook"
-CACHE_DIR = os.path.join(CACHE, "repeaterbook")
-MAX_AGE_S = 24 * 3600
+DISK_CACHE = os.path.join(CACHE, "repeaterbook")   # nothing is written here; purge() deletes what is found
 MAX_BYTES, MAX_RECORDS, MAX_FIELD = 32 * 1024 * 1024, 20000, 200
 MAX_SPLIT_MHZ = 10
 ATTEMPTS, MAX_RETRY_AFTER_S, PAUSE_S, TIMEOUT_S = 3, 120, 1, 60
@@ -71,18 +70,10 @@ def credentials():
     return token, APP % email
 
 
-def fresh(path):
-    return 0 <= time.time() - os.path.getmtime(path) < MAX_AGE_S
-
-
 def purge():
-    """Delete raw responses older than 24 hours. -> number deleted."""
-    if not os.path.isdir(CACHE_DIR):
-        return 0
-    old = [f for f in (os.path.join(CACHE_DIR, n) for n in os.listdir(CACHE_DIR)) if not fresh(f)]
-    for f in old:
-        os.unlink(f)
-    return len(old)
+    """Delete raw responses found on disk, where nothing would expire them."""
+    if os.path.isdir(DISK_CACHE):
+        shutil.rmtree(DISK_CACHE)
 
 
 def parse(body, what):
@@ -125,17 +116,15 @@ def request(state_id, token, agent):
 
 
 def state_records(state_id, creds):
-    """Raw records of one state, from the 24 h cache or the API. `creds` is called only when a request is needed."""
-    path = os.path.join(CACHE_DIR, "state-%s.json" % state_id)
-    if os.path.exists(path) and fresh(path):
-        with open(path, "rb") as f:
-            return parse(f.read(MAX_BYTES + 1), path)
+    """Raw records of one state, from the keeper or the API. `creds` is called only when a request is needed."""
+    what, name = "RepeaterBook %s" % STATES[state_id], "state-%s" % state_id
+    held = rb_keeper.get(name, MAX_BYTES + 1)
+    if held:
+        return parse(held, what)
     body = request(state_id, *creds())
-    records = parse(body, "RepeaterBook %s" % STATES[state_id])
-    os.makedirs(CACHE_DIR, exist_ok=True)
-    with open(path + ".part", "wb") as f:
-        f.write(body)
-    os.replace(path + ".part", path)
+    records = parse(body, what)
+    if not rb_keeper.hold(name, body):
+        print("%s: cannot keep the response in memory, the next build requests it again" % what, file=sys.stderr)
     time.sleep(PAUSE_S)
     return records
 

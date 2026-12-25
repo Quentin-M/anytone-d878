@@ -24,7 +24,7 @@ Output in `personal/out/{A,B}/` plus `contacts.csv`, `fm_broadcast.csv`, `AUDIT.
 `--repeaters`, `--write A|B`, `--port`, `--with-contacts`, `--verify-contacts`. A rerun without `--fetch` on the same inputs is byte-identical; `MANIFEST.json` records the input hashes.
 
 RepeaterBook comes from its API: `.env` at the repository root needs `REPEATERBOOK_TOKEN` (the user's own `rbuapp_` token) and
-`REPEATERBOOK_EMAIL`. Never read that file. Raw responses are cached 24 h; a refusal stops the build.
+`REPEATERBOOK_EMAIL`. Never read that file. Raw responses are held in memory under 24 h (`rb_keeper.py`), never on disk; a refusal stops the build.
 
 ## Config
 Every decision is in `personal/codeplug.json` (template and key reference: `codeplug/codeplug.example.json`,
